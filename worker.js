@@ -1,4 +1,6 @@
 const LEGACY_REDIRECTS = new Map([
+  ["/lbs_b.php", "/lbs.php"],
+  ["/lbs_b.html", "/lbs.php"],
   ["/ocr_gimon2.php", "/ocr_gimon.php"],
   ["/ocr3.php", "/ocr_gimon.php"],
   ["/ocr_shiken2.php", "/ocr_gimon.php"],
