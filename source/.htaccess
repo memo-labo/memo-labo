@@ -30,6 +30,7 @@ ErrorDocument 404 /404.php
 # ----------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^3e_s\.(php|html)/?$ /3e.php [R=301,L,NE]
     RewriteRule ^dgr_jiko\.(php|html)/?$ /dgr_syun.php [R=301,L,NE]
     RewriteRule ^lbs_b\.(php|html)/?$ /lbs.php [R=301,L,NE]
 
