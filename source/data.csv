@@ -52,8 +52,7 @@ ocr,ry_waza,OCRやDGRのリレーに関する裏技,OCRやDGRのリレーに関�
 28,ldg-23,DGR 光商工 LDG-23（23K）,DGR 光商工 LDG-23（23K）
 28,qha-dg,DGR 富士電機 QHA-DG3 QHA-DG4,DGR 富士電機 QHA-DG3 QHA-DG4
 28,shg,DGR TAIWA SHG-M10,DGR TAIWA SHG-M10
-28,dgr_jiko,方向地絡継電器の事故・トラブル,方向地絡継電器の事故・トラブル
-28,dgr_syun,新品のDGRやSOGの試験内容,竣工検査や交換工事においてDGRやSOGの試験内容は？
+28,dgr_syun,DGR・SOGの試験と不必要動作,DGR・SOGの試験と不必要動作｜竣工検査・事故時の確認ポイント
 28,pc_setti,位相設定 遅れ60度 PC接地系 四国,PC接地系の四国や進み成分が多い場合のDGRの位相設定
 34,zpd,ZPD 零相電圧検出装置とは,零相電圧検出装置 ZPD（中性点非接地系統で各相の対地電圧を検出用コンデンサで分圧し監視）
 34,zpd2,ZPD V0が5%で570Vの場合,V0整定5%でZPDのT-E間の電圧印加が190%ではなく570Vの場合

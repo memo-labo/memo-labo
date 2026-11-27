@@ -26,6 +26,8 @@ for (const [path, target] of [
   ['/b/images/boiler1.svg', '/images/building-maintenance/boiler1.svg'],
   ['/b/gas1.jpg', '/images/building-maintenance/gas1.jpg'],
   ['/dgr2.php', '/dgr.php'],
+  ['/dgr_jiko.php', '/dgr_syun.php'],
+  ['/dgr_jiko.html?ref=test', '/dgr_syun.php?ref=test'],
   ['/lbs_b.php', '/lbs.php'],
   ['/lbs_b.html?ref=test', '/lbs.php?ref=test'],
 ]) {
