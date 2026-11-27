@@ -1,4 +1,6 @@
 const LEGACY_REDIRECTS = new Map([
+  ["/pas_himo2.php", "/pas_himo.php"],
+  ["/pas_himo2.html", "/pas_himo.php"],
   ["/3e_s.php", "/3e.php"],
   ["/3e_s.html", "/3e.php"],
   ["/dgr_jiko.php", "/dgr_syun.php"],
