@@ -130,9 +130,9 @@ $recommended_books = [
 $recommended_book = $recommended_books[random_int(0, count($recommended_books) - 1)];
 ?>
 <aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff">
-  <h2 style="margin:0 0 7px;font-size:14px">おすすめ本</h2>
+  <div style="margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.5;text-align:center;border:0;background:none;padding:0">おすすめ本</div>
   <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px">
-    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:88px;max-height:120px;width:auto;height:auto;object-fit:contain">
+    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain">
     <strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong>
   </a>
   <p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
