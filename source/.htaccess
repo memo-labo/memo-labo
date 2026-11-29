@@ -30,6 +30,8 @@ ErrorDocument 404 /404.php
 # ----------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Consolidated LBS trip control power and auxiliary switch articles
+    RewriteRule ^qa5\.(php|html)/?$ /lbs_s.php [R=301,L,NE]
     # Consolidated VCB recall and troubleshooting pages
     RewriteRule ^vcb3\.(php|html)/?$ /vcb2.php [R=301,L,NE]
     # Consolidated P1/P2 wiring and VT burn-out articles
