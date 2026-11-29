@@ -129,14 +129,15 @@ $recommended_books = [
 ];
 $recommended_book = $recommended_books[random_int(0, count($recommended_books) - 1)];
 ?>
-<aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="margin:28px 0;padding:18px;border:1px solid #dce3e8;border-radius:10px">
-  <h2 style="margin:0 0 14px">おすすめ本</h2>
-  <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:16px;text-decoration:none">
-    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:150px;max-height:210px;width:auto;height:auto;object-fit:contain">
+<aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff">
+  <h2 style="margin:0 0 7px;font-size:14px">おすすめ本</h2>
+  <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px">
+    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:88px;max-height:120px;width:auto;height:auto;object-fit:contain">
     <strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong>
   </a>
-  <p style="margin:10px 0 0;font-size:.82em;color:#666">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
+  <p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
 </aside>
+<script>(function(){const box=document.getElementById("amazon-book-recommendation");const main=box&&box.closest("main");if(!main)return;const headings=Array.from(main.children).filter(el=>/^H2$/i.test(el.tagName));const candidates=headings.slice(1);if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];main.insertBefore(box,target);}else{const items=Array.from(main.children).filter(el=>el!==box&&!/^SCRIPT$/i.test(el.tagName)&&!el.classList.contains("related-pages"));if(items.length>3){const target=items[Math.max(2,Math.floor(items.length/2))];main.insertBefore(box,target);}}})();</script>
 </main>
 
 
