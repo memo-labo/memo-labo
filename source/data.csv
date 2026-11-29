@@ -73,7 +73,7 @@ ovgr,ovgr3,OVGR omron KP-PRRV-CPC,OVGR omron KP-PRRV-CPC
 ovgr,npc,OVGR omron K2ZC-K2RV-NPC,OVGR omron K2ZC-K2RV-NPC
 ovgr,k2gv,OVGR omron K2ZC-K2GV,OVGR omron K2ZC-K2GV
 ovgr,ovgr_fukki,PCSの自動復帰・手動復帰,PCSの自動復帰・手動復帰
-rpr,rpr,RPR 逆電力継電器 67,逆電力継電器 RPRとは？原理、目的、試験方法、整定値、太陽光や発電機への設置条件
+rpr,rpr,RPR（逆電力継電器）・ロック機能,逆電力継電器RPRの原理・整定値・試験方法・リレーロックD/I機能と注意点
 rpr,rpr_shiken,RPR 三菱 CRV1-A01,RPR 三菱 CRV1-A01
 rpr,rpr1,RPR omron NTとNRの違い,omron RPR NTとNRの違い
 rpr,rpr_om,RPR omron K2ZC-K2WR-NR,omron RPR K2ZC-K2WR-NR
@@ -84,7 +84,6 @@ rpr,trg,RPR TAIWA TRG-DV30,TAIWA TRG-DV30（RPR・OVGR）
 rpr,trg40,RPR TAIWA TRG-DV40,TAIWA TRG-DV40（RPR・OVGR）
 rpr,rpr2,RPR DAIICHI（DRPR-72 / DVRR-72）,DAIICHI（DRPR-72 / DVRR-72）
 rpr,mimamoru,RPR みまもる君（Wave Energy）,みまもる君（Wave Energy）
-rpr,rpr_lock,リレーロック機能（RPR・OVGR）,リレーロック機能（RPR・OVGR）
 rpr,rpr_new,RPR・OVGRの増設（自家消費型 太陽光）,RPR・OVGRの増設（自家消費型 太陽光）
 mu,mp11a,マルチリレー 三菱 MP11A,マルチリレー 三菱 MP11A
 mu,cpp1,CPP1-A（三菱 マルチリレー） ,CPP1-A（三菱 マルチリレー）
