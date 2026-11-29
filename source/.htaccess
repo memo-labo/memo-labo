@@ -30,6 +30,8 @@ ErrorDocument 404 /404.php
 # ----------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Consolidated tester measurement category and capacitance articles
+    RewriteRule ^(cat|tes_sc)\.(php|html)/?$ /tester.php [R=301,L,NE]
     # Consolidated LBS trip control power and auxiliary switch articles
     RewriteRule ^qa5\.(php|html)/?$ /lbs_s.php [R=301,L,NE]
     # Consolidated VCB recall and troubleshooting pages
