@@ -125,9 +125,9 @@ def amazon_recommendation():
     ]
     data = json.dumps(books, ensure_ascii=False).replace('</', '<\\/')
     return ('''<aside id="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff">
-<h2 style="margin:0 0 7px;font-size:14px">おすすめ本</h2>
+<div style="margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.5;text-align:center;border:0;background:none;padding:0">おすすめ本</div>
 <a id="amazon-book-link" href="https://amzn.to/4fJ2QUA" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px">
-<img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:88px;max-height:120px;width:auto;height:auto;object-fit:contain">
+<img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain">
 <span id="amazon-book-title" style="font-weight:bold;text-decoration:underline">大写解 高圧受電設備</span>
 </a>
 <p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
