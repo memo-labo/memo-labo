@@ -115,21 +115,23 @@ def json_ld(canonical,title,site_title,is_index,is_root,section,description):
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
 
 def amazon_recommendation():
-    """One random book affiliate link on each generated page, including Cloudflare."""
+    """One randomized image-and-link book recommendation inside the page content."""
     books = [
-        {"title": "大写解 高圧受電設備", "url": "https://amzn.to/4fJ2QUA"},
-        {"title": "電気管理技術者必携", "url": "https://amzn.to/4fyfztj"},
-        {"title": "電気Q&A 電気設備のトラブル事例", "url": "https://amzn.to/4eMcTqR"},
-        {"title": "電気技術者のための失敗100選", "url": "https://amzn.to/40RFJTd"},
-        {"title": "電気技術者の実務理論", "url": "https://link.amazon/B05rQUKdL"},
+        {"title": "大写解 高圧受電設備", "url": "https://amzn.to/4fJ2QUA", "image": "/images/hon1.jpg"},
+        {"title": "電気管理技術者必携", "url": "https://amzn.to/4fyfztj", "image": "/images/dk1.jpg"},
+        {"title": "電気Q&A 電気設備のトラブル事例", "url": "https://amzn.to/4eMcTqR", "image": "/images/trouble1.jpg"},
+        {"title": "電気技術者のための失敗100選", "url": "https://amzn.to/40RFJTd", "image": "/images/sp1.jpg"},
+        {"title": "電気技術者の実務理論", "url": "https://link.amazon/B05rQUKdL", "image": "/images/jitumu.jpg"},
     ]
     data = json.dumps(books, ensure_ascii=False).replace('</', '<\\/')
-    return ('''<aside id="amazon-book-recommendation" aria-label="Amazonおすすめ本（広告）" style="margin:32px 0 22px;padding:16px 18px;border:1px solid #e3e7e3;border-radius:10px;background:#f8faf8">
-<strong style="display:block;margin-bottom:6px">Amazonおすすめ本（広告）</strong>
-<p id="amazon-book-title" style="margin:0 0 8px"></p>
-<a id="amazon-book-link" href="https://memo-labo.com/books.php" target="_blank" rel="sponsored nofollow noopener noreferrer">Amazonで書籍を見る</a>
-<p style="margin:5px 0 0;font-size:.82em;color:#666">Amazonのアソシエイトとして、でんきメモは適格販売により収入を得ています。</p>
-</aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];document.getElementById("amazon-book-title").textContent=book.title;document.getElementById("amazon-book-link").href=book.url;})();</script>''')
+    return ('''<aside id="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="margin:28px 0;padding:18px;border:1px solid #dce3e8;border-radius:10px">
+<h2 style="margin:0 0 14px">おすすめ本</h2>
+<a id="amazon-book-link" href="https://amzn.to/4fJ2QUA" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:16px;text-decoration:none">
+<img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:150px;max-height:210px;width:auto;height:auto;object-fit:contain">
+<span id="amazon-book-title" style="font-weight:bold;text-decoration:underline">大写解 高圧受電設備</span>
+</a>
+<p style="margin:10px 0 0;font-size:.82em;color:#666">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
+</aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];const box=document.getElementById("amazon-book-recommendation");if(!box)return;box.querySelector("#amazon-book-link").href=book.url;box.querySelector("#amazon-book-image").src=book.image;box.querySelector("#amazon-book-image").alt=book.title+"の表紙";box.querySelector("#amazon-book-title").textContent=book.title;})();</script>''')
 
 def render(rel,stem,b,rs,script,src,is_index=False):
     cat,label,_=meta(rs,stem); title=page_title(src,rel,rs); depth=len(rel.parts)-1; root='../'*depth; section=rel.parts[0] if depth else ''
