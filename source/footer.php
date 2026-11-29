@@ -119,21 +119,23 @@ $popular_items = array_values(array_filter($popular_items, function($item) use (
 
 
 <?php
-// Exactly one randomly selected book per page, using the previously provided Amazon affiliate links.
+// Exactly one randomly selected recommended book with its original image/link pair.
 $recommended_books = [
-  ["title" => "大写解 高圧受電設備", "topic" => "高圧受電設備の構造・機器を図解で学ぶ", "url" => "https://amzn.to/4fJ2QUA"],
-  ["title" => "電気管理技術者必携", "topic" => "電気保安・点検業務の実務資料を探す", "url" => "https://amzn.to/4fyfztj"],
-  ["title" => "電気Q&A 電気設備のトラブル事例", "topic" => "電気設備のトラブル事例を調べる", "url" => "https://amzn.to/4eMcTqR"],
-  ["title" => "電気技術者のための失敗100選", "topic" => "現場の失敗・事故防止を学ぶ", "url" => "https://amzn.to/40RFJTd"],
-  ["title" => "電気技術者の実務理論", "topic" => "短絡・地絡現象や保護協調の整定を学ぶ", "url" => "https://link.amazon/B05rQUKdL"],
+  ["title" => "大写解 高圧受電設備", "image" => "/images/hon1.jpg", "url" => "https://amzn.to/4fJ2QUA"],
+  ["title" => "電気管理技術者必携", "image" => "/images/dk1.jpg", "url" => "https://amzn.to/4fyfztj"],
+  ["title" => "電気Q&A 電気設備のトラブル事例", "image" => "/images/trouble1.jpg", "url" => "https://amzn.to/4eMcTqR"],
+  ["title" => "電気技術者のための失敗100選", "image" => "/images/sp1.jpg", "url" => "https://amzn.to/40RFJTd"],
+  ["title" => "電気技術者の実務理論", "image" => "/images/jitumu.jpg", "url" => "https://link.amazon/B05rQUKdL"],
 ];
 $recommended_book = $recommended_books[random_int(0, count($recommended_books) - 1)];
 ?>
-<aside class="amazon-book-recommendation" aria-label="Amazonおすすめ本（広告）" style="margin:32px 0 22px;padding:16px 18px;border:1px solid #e3e7e3;border-radius:10px;background:#f8faf8">
-  <strong style="display:block;margin-bottom:6px">Amazonおすすめ本（広告）</strong>
-  <p style="margin:0 0 8px"><?= htmlspecialchars($recommended_book["topic"], ENT_QUOTES, "UTF-8") ?></p>
-  <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>をAmazonで見る</a>
-  <p style="margin:5px 0 0;font-size:.82em;color:#666">Amazonのアソシエイトとして、でんきメモは適格販売により収入を得ています。</p>
+<aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="margin:28px 0;padding:18px;border:1px solid #dce3e8;border-radius:10px">
+  <h2 style="margin:0 0 14px">おすすめ本</h2>
+  <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:16px;text-decoration:none">
+    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:150px;max-height:210px;width:auto;height:auto;object-fit:contain">
+    <strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong>
+  </a>
+  <p style="margin:10px 0 0;font-size:.82em;color:#666">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
 </aside>
 </main>
 
