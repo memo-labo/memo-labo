@@ -124,14 +124,14 @@ def amazon_recommendation():
         {"title": "電気技術者の実務理論", "url": "https://link.amazon/B05rQUKdL", "image": "/images/jitumu.jpg"},
     ]
     data = json.dumps(books, ensure_ascii=False).replace('</', '<\\/')
-    return ('''<aside id="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="margin:28px 0;padding:18px;border:1px solid #dce3e8;border-radius:10px">
-<h2 style="margin:0 0 14px">おすすめ本</h2>
-<a id="amazon-book-link" href="https://amzn.to/4fJ2QUA" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:16px;text-decoration:none">
-<img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:150px;max-height:210px;width:auto;height:auto;object-fit:contain">
+    return ('''<aside id="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff">
+<h2 style="margin:0 0 7px;font-size:14px">おすすめ本</h2>
+<a id="amazon-book-link" href="https://amzn.to/4fJ2QUA" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px">
+<img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:88px;max-height:120px;width:auto;height:auto;object-fit:contain">
 <span id="amazon-book-title" style="font-weight:bold;text-decoration:underline">大写解 高圧受電設備</span>
 </a>
-<p style="margin:10px 0 0;font-size:.82em;color:#666">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
-</aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];const box=document.getElementById("amazon-book-recommendation");if(!box)return;box.querySelector("#amazon-book-link").href=book.url;box.querySelector("#amazon-book-image").src=book.image;box.querySelector("#amazon-book-image").alt=book.title+"の表紙";box.querySelector("#amazon-book-title").textContent=book.title;})();</script>''')
+<p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
+</aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];const box=document.getElementById("amazon-book-recommendation");if(!box)return;box.querySelector("#amazon-book-link").href=book.url;box.querySelector("#amazon-book-image").src=book.image;box.querySelector("#amazon-book-image").alt=book.title+"の表紙";box.querySelector("#amazon-book-title").textContent=book.title;(function(){const box=document.getElementById("amazon-book-recommendation");const main=box&&box.closest("main");if(!main)return;const headings=Array.from(main.children).filter(el=>/^H2$/i.test(el.tagName));const candidates=headings.slice(1);if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];main.insertBefore(box,target);}else{const items=Array.from(main.children).filter(el=>el!==box&&!/^SCRIPT$/i.test(el.tagName)&&!el.classList.contains("related-pages"));if(items.length>3){const target=items[Math.max(2,Math.floor(items.length/2))];main.insertBefore(box,target);}}})();</script>''')
 
 def render(rel,stem,b,rs,script,src,is_index=False):
     cat,label,_=meta(rs,stem); title=page_title(src,rel,rs); depth=len(rel.parts)-1; root='../'*depth; section=rel.parts[0] if depth else ''
