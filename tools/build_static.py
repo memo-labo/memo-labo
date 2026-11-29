@@ -114,6 +114,23 @@ def json_ld(canonical,title,site_title,is_index,is_root,section,description):
         breadcrumb={'@type':'BreadcrumbList','@id':canonical+'#breadcrumb','itemListElement':items}; data={'@context':'https://schema.org','@graph':[website,page,breadcrumb]}
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
 
+def amazon_recommendation():
+    """One random book affiliate link on each generated page, including Cloudflare."""
+    books = [
+        {"title": "大写解 高圧受電設備", "url": "https://amzn.to/4fJ2QUA"},
+        {"title": "電気管理技術者必携", "url": "https://amzn.to/4fyfztj"},
+        {"title": "電気Q&A 電気設備のトラブル事例", "url": "https://amzn.to/4eMcTqR"},
+        {"title": "電気技術者のための失敗100選", "url": "https://amzn.to/40RFJTd"},
+        {"title": "電気技術者の実務理論", "url": "https://link.amazon/B05rQUKdL"},
+    ]
+    data = json.dumps(books, ensure_ascii=False).replace('</', '<\\/')
+    return ('''<aside id="amazon-book-recommendation" aria-label="Amazonおすすめ本（広告）" style="margin:32px 0 22px;padding:16px 18px;border:1px solid #e3e7e3;border-radius:10px;background:#f8faf8">
+<strong style="display:block;margin-bottom:6px">Amazonおすすめ本（広告）</strong>
+<p id="amazon-book-title" style="margin:0 0 8px"></p>
+<a id="amazon-book-link" href="https://memo-labo.com/books.php" target="_blank" rel="sponsored nofollow noopener noreferrer">Amazonで書籍を見る</a>
+<p style="margin:5px 0 0;font-size:.82em;color:#666">Amazonのアソシエイトとして、でんきメモは適格販売により収入を得ています。</p>
+</aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];document.getElementById("amazon-book-title").textContent=book.title;document.getElementById("amazon-book-link").href=book.url;})();</script>''')
+
 def render(rel,stem,b,rs,script,src,is_index=False):
     cat,label,_=meta(rs,stem); title=page_title(src,rel,rs); depth=len(rel.parts)-1; root='../'*depth; section=rel.parts[0] if depth else ''
     if section=='j':site_title='電気工事士メモ'; index_title='電気工事士・電気施工管理メモ'; tagline=''
@@ -131,7 +148,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     robots='<meta name="robots" content="noindex,follow">' if is_404 else '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">'
     structured='' if is_404 else json_ld(canonical,index_title if is_index else title,site_title,is_index,is_root,section,description); extra_script=script if not section else ''
     search='' if section else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
-    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css"><title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>{extra_script}</head><body><div class="wrapper"><header>{logo}{tagline}</header>{search}<main>{h1}{b}{'' if is_index or is_404 else related(rs,cat,'',stem)}</main><div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
+    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css"><title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>{extra_script}</head><body><div class="wrapper"><header>{logo}{tagline}</header>{search}<main>{h1}{b}{'' if is_index or is_404 else related(rs,cat,'',stem)}{'' if is_404 else amazon_recommendation()}</main><div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
 
 def make_search(out,src):
     rs=rows_for(src,Path('index.php')); data=[{'url':r[1]+'.php','title':page_title(src,Path(r[1]+'.php'),rs),'label':r[2]} for r in rs if r[1]!='404' and (out/(r[1]+'.html')).is_file()]
