@@ -135,7 +135,7 @@ $recommended_book = $recommended_books[random_int(0, count($recommended_books) -
     <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain">
     <strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong>
   </a>
-  <p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
+  <small style="display:block;margin-top:7px;color:#777;font-size:10px">広告</small>
 </aside>
 <script>(function(){const box=document.getElementById("amazon-book-recommendation");const main=box&&box.closest("main");if(!main)return;const headings=Array.from(main.children).filter(el=>/^H2$/i.test(el.tagName));const candidates=headings.slice(1);if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];main.insertBefore(box,target);}else{const items=Array.from(main.children).filter(el=>el!==box&&!/^SCRIPT$/i.test(el.tagName)&&!el.classList.contains("related-pages"));if(items.length>3){const target=items[Math.max(2,Math.floor(items.length/2))];main.insertBefore(box,target);}}})();</script>
 </main>
