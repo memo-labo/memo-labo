@@ -117,6 +117,26 @@ $popular_items = array_values(array_filter($popular_items, function($item) use (
 </ul>
 <?php endif; ?>
 
+
+<?php
+// Show exactly one randomly selected recommended technical book per page view.
+// The Amazon URL is a book-title search, not a verified product listing.
+$recommended_books = [
+  ["title" => "大写解 高圧受電設備", "topic" => "高圧受電設備の構造・機器を図解で学ぶ"],
+  ["title" => "電気管理技術者必携", "topic" => "電気保安・点検業務の実務資料を探す"],
+  ["title" => "電気Q&A 電気設備のトラブル事例", "topic" => "電気設備のトラブル事例を調べる"],
+  ["title" => "電気技術者のための失敗100選", "topic" => "現場の失敗・事故防止を学ぶ"],
+];
+$recommended_book = $recommended_books[random_int(0, count($recommended_books) - 1)];
+$recommended_book_url = "https://www.amazon.co.jp/s?k=" . rawurlencode($recommended_book["title"]);
+?>
+<aside class="amazon-book-recommendation" aria-label="Amazonおすすめ本" style="margin:32px 0 22px;padding:16px 18px;border:1px solid #e3e7e3;border-radius:10px;background:#f8faf8">
+  <strong style="display:block;margin-bottom:6px">Amazonおすすめ本</strong>
+  <p style="margin:0 0 8px"><?= htmlspecialchars($recommended_book["topic"], ENT_QUOTES, "UTF-8") ?></p>
+  <a href="<?= htmlspecialchars($recommended_book_url, ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>をAmazonで探す</a>
+  <p style="margin:5px 0 0;font-size:.82em;color:#666">※Amazonの検索結果が開きます。価格・版・販売元をご確認ください。</p>
+</aside>
+
 </main>
 
 
