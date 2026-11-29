@@ -130,7 +130,7 @@ def amazon_recommendation():
 <img id="amazon-book-image" src="/images/hon1.jpg" alt="大写解 高圧受電設備の表紙" loading="lazy" decoding="async" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain">
 <span id="amazon-book-title" style="font-weight:bold;text-decoration:underline">大写解 高圧受電設備</span>
 </a>
-<p style="margin:7px 0 0;font-size:10px;color:#777;line-height:1.45">広告・Amazonアソシエイト｜適格販売により収入を得ています。</p>
+<small style="display:block;margin-top:7px;color:#777;font-size:10px">広告</small>
 </aside><script>(function(){const books=''' + data + ''';const book=books[Math.floor(Math.random()*books.length)];const box=document.getElementById("amazon-book-recommendation");if(!box)return;box.querySelector("#amazon-book-link").href=book.url;box.querySelector("#amazon-book-image").src=book.image;box.querySelector("#amazon-book-image").alt=book.title+"の表紙";box.querySelector("#amazon-book-title").textContent=book.title;(function(){const box=document.getElementById("amazon-book-recommendation");const main=box&&box.closest("main");if(!main)return;const headings=Array.from(main.children).filter(el=>/^H2$/i.test(el.tagName));const candidates=headings.slice(1);if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];main.insertBefore(box,target);}else{const items=Array.from(main.children).filter(el=>el!==box&&!/^SCRIPT$/i.test(el.tagName)&&!el.classList.contains("related-pages"));if(items.length>3){const target=items[Math.max(2,Math.floor(items.length/2))];main.insertBefore(box,target);}}})();</script>''')
 
 def render(rel,stem,b,rs,script,src,is_index=False):
