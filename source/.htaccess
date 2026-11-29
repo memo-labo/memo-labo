@@ -30,6 +30,8 @@ ErrorDocument 404 /404.php
 # ----------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Consolidated VCB recall and troubleshooting pages
+    RewriteRule ^vcb3\.(php|html)/?$ /vcb2.php [R=301,L,NE]
     # Consolidated P1/P2 wiring and VT burn-out articles
     RewriteRule ^j3\.(php|html)/?$ /j1.php [R=301,L,NE]
     # SOG alarm and self-diagnosis article consolidated into sog.php
