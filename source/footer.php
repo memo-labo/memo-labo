@@ -119,7 +119,6 @@ $popular_items = array_values(array_filter($popular_items, function($item) use (
 
 
 <?php
-// Exactly one randomly selected recommended book with its original image/link pair.
 $recommended_books = [
   ["title" => "大写解 高圧受電設備", "image" => "/images/hon1.jpg", "url" => "https://amzn.to/4fJ2QUA"],
   ["title" => "電気管理技術者必携", "image" => "/images/dk1.jpg", "url" => "https://amzn.to/4fyfztj"],
@@ -127,17 +126,12 @@ $recommended_books = [
   ["title" => "電気技術者のための失敗100選", "image" => "/images/sp1.jpg", "url" => "https://amzn.to/40RFJTd"],
   ["title" => "電気技術者の実務理論", "image" => "/images/jitumu.jpg", "url" => "https://link.amazon/B05rQUKdL"],
 ];
-$recommended_book = $recommended_books[random_int(0, count($recommended_books) - 1)];
+shuffle($recommended_books);
+foreach (array_slice($recommended_books, 0, 2) as $recommended_book):
 ?>
-<aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff">
-  <div style="margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.5;text-align:center;border:0;background:none;padding:0">おすすめ本</div>
-  <a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" rel="sponsored nofollow noopener noreferrer" target="_blank" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px">
-    <img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain">
-    <strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong>
-  </a>
-  <small style="display:block;margin-top:7px;color:#777;font-size:10px">広告</small>
-</aside>
-<script>(function(){const box=document.getElementById("amazon-book-recommendation");const main=box&&box.closest("main");if(!main)return;const headings=Array.from(main.children).filter(el=>/^H2$/i.test(el.tagName));const candidates=headings.slice(1);if(candidates.length){const target=candidates[Math.floor(Math.random()*candidates.length)];main.insertBefore(box,target);}else{const items=Array.from(main.children).filter(el=>el!==box&&!/^SCRIPT$/i.test(el.tagName)&&!el.classList.contains("related-pages"));if(items.length>3){const target=items[Math.max(2,Math.floor(items.length/2))];main.insertBefore(box,target);}}})();</script>
+<aside class="amazon-book-recommendation" aria-label="おすすめ本（広告）" style="width:min(100%,260px);box-sizing:border-box;margin:24px auto;padding:10px 12px;border:1px solid #e1e6ea;border-radius:8px;text-align:center;background:#fff"><div style="margin:0 0 10px;font-size:15px;font-weight:700">おすすめ本</div><a href="<?= htmlspecialchars($recommended_book["url"], ENT_QUOTES, "UTF-8") ?>" target="_blank" rel="sponsored nofollow noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;font-size:13px"><img src="<?= htmlspecialchars($recommended_book["image"], ENT_QUOTES, "UTF-8") ?>" alt="<?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?>の表紙" loading="lazy" style="max-width:125px;max-height:175px;width:auto;height:auto;object-fit:contain"><strong style="text-decoration:underline"><?= htmlspecialchars($recommended_book["title"], ENT_QUOTES, "UTF-8") ?></strong></a><small style="display:block;margin-top:7px;color:#777;font-size:10px">広告</small></aside>
+<?php endforeach; ?>
+<script>(function(){const main=document.querySelector('main');if(!main)return;const cards=Array.from(main.children).filter(el=>el.classList.contains('amazon-book-recommendation'));if(cards.length!==2)return;const headings=Array.from(main.children).filter(el=>el.tagName==='H2').slice(1);if(headings.length>=2){const indexes=headings.map((_,i)=>i);for(let i=indexes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indexes[i],indexes[j]]=[indexes[j],indexes[i]];}indexes.splice(2);indexes.sort((a,b)=>a-b);cards.forEach((c,i)=>main.insertBefore(c,headings[indexes[i]]));}else{const items=Array.from(main.children).filter(el=>!cards.includes(el)&&el.tagName!=='SCRIPT'&&!el.classList.contains('related-pages'));if(items.length>=4){const a=Math.max(1,Math.floor(items.length/3)),b=Math.min(items.length-1,Math.max(a+1,Math.floor(items.length*2/3)));main.insertBefore(cards[0],items[a]);main.insertBefore(cards[1],items[b]);}else{const related=main.querySelector('.related-pages');cards.forEach(c=>related?main.insertBefore(c,related):main.appendChild(c));}}})();</script>
 </main>
 
 
