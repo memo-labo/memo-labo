@@ -127,6 +127,7 @@ $recommended_books = [
   ["title" => "電気技術者の実務理論", "image" => "/images/jitumu.jpg", "url" => "https://link.amazon/B05rQUKdL"],
   ["title" => "端子をガッチリ掴む延長コード", "description" => "リレー試験などに重宝します", "image" => "/images/20261129-1.jpg", "url" => "https://link.amazon/B0iJ5xX3t"],
   ["title" => "住みにごり", "description" => "でんきメモ オススメ漫画！", "image" => "/images/suminigori.jpg", "url" => "https://link.amazon/B0ibQyE9k"],
+  ["title" => "マグキャッチ（ドライバ磁石化）", "description" => "リレー試験の必須アイテム", "image" => "/images/mag.jpg", "url" => "https://link.amazon/B01qUgSxF"],
 ];
 shuffle($recommended_books);
 foreach (array_slice($recommended_books, 0, 4) as $recommended_book):
