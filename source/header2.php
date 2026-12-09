@@ -10,7 +10,7 @@
   gtag('config', 'G-R90T9GG6PR');
 </script>
 
-<script data-ad-client="ca-pub-8063230043817903" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+
 
 <?php
 $site_title = "電気メモ";
