@@ -37,7 +37,7 @@ node --test tests/worker.test.mjs
 2. 主要記事（`dt.php`, `ocr.php`, `v0.php`, `dgr.php`, `sog.php` 等）の本文・画像・関連記事を比較する。
 3. `/j/` 以下の記事と画像パスを確認する。
 4. サイト内検索を確認する。
-5. GA4の読み込みと、AdSense広告コードが出力されないことを確認する。
+5. GA4・AdSenseの読み込みを確認する。
 6. `.php` URLとPATH_INFOの挙動をCloudflareのテスト用ドメインで確認する。
 7. 問題がないことを確認してから `memo-labo.com` の向き先を切り替える。
 8. ロリポップは切替直後には解約せず、一定期間バックアップとして残す。

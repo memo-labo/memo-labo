@@ -61,12 +61,13 @@ class StaticSEO(unittest.TestCase):
         for page in ('ocr.html', 'number.html', 'index.html'):
             self.assertNotIn('Amazonのアソシエイトとして', (self.out / page).read_text())
 
-    def test_adsense_is_absent_from_all_generated_pages(self):
-        for page in self.out.rglob('*.html'):
-            text = page.read_text()
-            for marker in ('adsbygoogle', 'pagead2.googlesyndication.com', 'data-ad-client'):
-                self.assertNotIn(marker, text, str(page))
-        self.assertIn('googletagmanager.com/gtag/js', (self.out / 'index.html').read_text())
+    def test_adsense_is_loaded_on_content_pages(self):
+        marker = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8063230043817903'
+        for name in ('index.html', 'ocr.html', 'number.html'):
+            text = (self.out / name).read_text()
+            self.assertEqual(text.count(marker), 1, name)
+            self.assertIn('googletagmanager.com/gtag/js', text)
+        self.assertNotIn(marker, (self.out / '404.html').read_text())
 
     def test_legacy_metadata_is_preserved(self):
         titles = build.seo_overrides(ROOT / 'source', 'title')
