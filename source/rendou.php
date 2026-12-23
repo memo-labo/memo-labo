@@ -15,4 +15,10 @@ JISやメーカー取説には、連動動作試験（試験開始から開放�
 私の予想としては、1サイクル 1/50 = 0.02sなので、5サイクルでは0.1s<br>
 OCRの300%の許容値、またはDGRの130%の許容値＋0.1s以内であれば問題ないのではないか。<br><br>
 
+<div class="article-warning">
+<span class="article-warning-title">⚠ 注意：OCR＋UVRの試験時のCTD充電</span>
+電圧引き外しOCRとUVRを組み合わせ、CTDを引外し電源に使用する設備では、CTDのAC側に試験電圧を印加する際はVCBを開放状態にする。UVR接点とVCBの引外し回路が閉路したままだと、CTDの充電不足によりVCBがトリップせず、トリップコイルに電流が流れ続ける可能性がある。<br>
+試験時は停電・回路の切り分けを確認し、実際の結線図とメーカーの試験要領に従う。詳細：<a href="ocr_v.php">電圧引き外しOCRとUVRの組み合わせ</a>／<a href="ctd.php">CTDの仕組みと注意点</a>
+</div>
+
 <?php include("footer.php"); ?>

@@ -83,6 +83,17 @@ CTD側の内部に高抵抗240kΩがある場合、トリップコイルと並�
 <li>4端子ではなく3端子式のCTDで、AC側とDC側の判別がつかず、DC側にAC電圧を印加してしまいCTDを破壊。
 </ul>
 
+<div class="article-warning">
+<span class="article-warning-title">⚠ 注意：電圧引き外しOCR＋UVRの試験でCTDに電圧を印加する前にVCBを開放する</span>
+電圧引き外しOCRとUVRを組み合わせ、CTDの直流出力をVCBの引外し電源に使用する設備では、<strong>CTDのAC側に試験電圧を印加する際はVCBを開放（切）状態にしておく。</strong><br>
+停電によりUVRの引外し接点が閉路し、VCBが投入されたままの場合、CTDのDC側 ⇒ UVR接点 ⇒ VCBの引外し回路（52a・トリップコイル）が閉路した状態になることがある。<br>
+この状態でCTDのAC側に電圧を印加すると、トリップ回路に電流が流れ、CTDが十分に充電されず、VCBがトリップしない程度の電流がトリップコイルに流れ続ける可能性がある。<br>
+VCB開放により52aが開路してトリップ回路が切れる構成か、設備の結線図で確認する。試験は停電・必要な回路の切り分けを確認したうえで、機器の取扱説明書および現場の試験要領に従う。<br>
+詳細：<a href="ocr_v.php">電圧引き外しOCRとUVRの組み合わせ</a>
+<br>
+参考：<a href="https://dl.mitsubishielectric.co.jp/dl/fa/document/catalog/vcbvmc/k-k06-5-cb059/K-K06-5-CB059-B.pdf#page=24">三菱電機 VCB・VMC カタログ（コンデンサ引外し電源装置・充電完了前の開閉操作に関する注意）</a>
+</div>
+
 <h2>CTDのトラブル対策</h2>
 <ul>
 <li>LEDランプが点灯していることを確認する。
