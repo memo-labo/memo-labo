@@ -1,7 +1,7 @@
 import json, threading, functools, hashlib, base64, re, io, tempfile, sys
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from PIL import Image
 repo=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(repo/'tools'))
@@ -61,7 +61,7 @@ with sync_playwright() as p:
  # Add a real PNG via the UI file input. Only the compressed WebP should enter the commit.
  im=Image.new('RGB',(2200,1300),(232,239,242));buf=io.BytesIO();im.save(buf,format='PNG')
  page.locator('#image-file').set_input_files({'name':'screenshot.png','mimeType':'image/png','buffer':buf.getvalue()})
- page.wait_for_function("document.querySelector('#image-status').textContent.includes('WebP・')",timeout=12000)
+ expect(page.locator('#image-status')).to_contain_text('WebP・',timeout=12000)
  print(page.locator('#image-status').inner_text())
  assert frame.locator('img[data-editor-asset]').count()==1
  page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
@@ -71,7 +71,7 @@ with sync_playwright() as p:
  page.locator('#auth-toggle').click();page.locator('#token').fill('github_pat_TEST_ONLY_MOCK');page.locator('#connect').click()
  page.get_by_text('接続済み：memo-labo/memo-labo（保存時に書き込み権限を確認）',exact=True).wait_for()
  assert page.locator('#token').input_value()=='' 
- assert page.evaluate("JSON.stringify(localStorage)").find('github_pat_')<0
+ assert page.evaluate("() => JSON.stringify(localStorage)").find('github_pat_')<0
  page.locator('#save').click();page.locator('#confirm-save').click()
  page.get_by_text('GitHubへの保存完了。Cloudflareへの反映を待っています。',exact=True).wait_for(timeout=15000)
  tree=next(data for method,u,data in requests if u=='/git/trees')
