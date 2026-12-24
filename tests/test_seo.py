@@ -1,4 +1,5 @@
 import contextlib
+import html
 import io
 import json
 from html.parser import HTMLParser
@@ -52,7 +53,10 @@ class StaticSEO(unittest.TestCase):
         guide = (self.out / 'books.html').read_text()
         self.assertNotIn('Amazonのアソシエイトとして', guide)
         self.assertNotIn('data-placement="book-guide"', guide)
-        self.assertNotIn('amzn.to/', guide)
+        # The article text must not contain affiliate links; the existing shared sitewide recommendation widget is separate.
+        guide_body = build.body(build.read_text(ROOT / 'source' / 'books.php'), build.rows_for(ROOT / 'source', Path('books.php')), '', ROOT / 'source', Path('books.php'))
+        self.assertNotIn('amzn.to/', guide_body)
+        self.assertNotIn('link.amazon/', guide_body)
         home = (self.out / 'index.html').read_text()
         self.assertNotIn('実務を調べる・参考書を選ぶ', home)
         self.assertIn('https://memo-labo.com/books.php', (self.out / 'sitemap.xml').read_text())
@@ -75,13 +79,15 @@ class StaticSEO(unittest.TestCase):
         self.assertTrue(titles)
         self.assertTrue(descriptions)
         for path, title in titles.items():
+            title = build.editor_override(ROOT / 'source', Path(path.lstrip('/')), 'title', title)
             text = (self.out / path.lstrip('/')).with_suffix('.html').read_text()
             parsed = Metadata(text)
             self.assertEqual(parsed.metas['og:title'], title, path)
-            self.assertIn('<h1 class="article-title">' + title + '</h1>', text)
+            self.assertIn('<h1 class="article-title">' + html.escape(title) + '</h1>', text)
             if path in descriptions:
-                self.assertEqual(parsed.metas['description'], descriptions[path], path)
-                self.assertEqual(parsed.metas['og:description'], descriptions[path], path)
+                expected = build.editor_override(ROOT / 'source', Path(path.lstrip('/')), 'description', descriptions[path])
+                self.assertEqual(parsed.metas['description'], expected, path)
+                self.assertEqual(parsed.metas['og:description'], expected, path)
 
     def test_related_links_resolve_inside_their_section(self):
         count = 0
@@ -96,7 +102,7 @@ class StaticSEO(unittest.TestCase):
         urls = [node.text for node in ET.parse(self.out / 'sitemap.xml').getroot().findall('{*}url/{*}loc')]
         report = (self.out / 'BUILD_REPORT.txt').read_text()
         built_count = int(report.splitlines()[0].split('=')[1])
-        self.assertEqual(len(urls), built_count)
+        self.assertEqual(len(urls), built_count - int((self.out / '404.html').is_file()))
         self.assertEqual(len(urls), len(set(urls)))
         self.assertNotIn(build.SITE + '/index.php', urls)
         for url in urls:
@@ -109,7 +115,7 @@ class StaticSEO(unittest.TestCase):
         for entry in data:
             self.assertTrue((self.out / entry['url']).with_suffix('.html').is_file())
         dt = next(item for item in data if item['url'] == 'dt.php')
-        self.assertEqual(dt['title'], build.seo_overrides(ROOT / 'source', 'title')['/dt.php'])
+        self.assertEqual(dt['title'], build.page_title(ROOT / 'source', Path('dt.php'), build.rows_for(ROOT / 'source', Path('dt.php'))))
 
     def test_unlisted_article_uses_its_heading(self):
         text = (self.out / 'cg.html').read_text()

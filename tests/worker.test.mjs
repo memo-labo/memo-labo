@@ -113,6 +113,22 @@ test('direct error template returns HTTP 404 with its body', async () => {
 
 test('deployment routes HTML aliases through the canonical redirect handler', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  assert.deepEqual(config.assets.run_worker_first, ['/*.html', '/*/']);
+  assert.deepEqual(config.assets.run_worker_first, ['/*.html', '/*/', '/editor', '/editor/*']);
   assert.equal(config.assets.html_handling, 'none');
+});
+
+test('admin has noindex and a separate CSP, never HTMLRewriter or ad injection', async () => {
+  let fetched;
+  const r=await worker.fetch(new Request('https://memo-labo.com/editor/?article=%2Fzpd.php'),{ASSETS:{fetch: async req=>{fetched=req.url;return new Response('<h1>Editor</h1>',{headers:{'content-type':'text/html'}})}}});
+  assert.match(fetched,/\/editor\/index.html/);
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('Content-Security-Policy'),/connect-src 'self' https:\/\/api.github.com/);
+  assert.match(r.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
+  assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
+  assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.equal(await r.text(),'<h1>Editor</h1>');
+});
+test('admin cannot read paths outside its allowlist', async () => {
+  const r=await worker.fetch(new Request('https://memo-labo.com/editor/config.php'),{});
+  assert.equal(r.status,404);
 });
