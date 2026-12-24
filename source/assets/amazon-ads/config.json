@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "enabled": true,
+  "maxPerPage": 4,
+  "groups": {
+    "articles": true,
+    "home": true
+  },
+  "ads": [
+    {
+      "id": "existing-1",
+      "title": "大写解 高圧受電設備",
+      "description": "新人電気主任技術者 必読！",
+      "url": "https://amzn.to/4fJ2QUA",
+      "image": "/images/hon1.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-2",
+      "title": "電気管理技術者必携",
+      "description": "",
+      "url": "https://amzn.to/4fyfztj",
+      "image": "/images/dk1.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-3",
+      "title": "電気Q&A 電気設備のトラブル事例",
+      "description": "",
+      "url": "https://amzn.to/4eMcTqR",
+      "image": "/images/trouble1.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-4",
+      "title": "電気技術者のための失敗100選",
+      "description": "",
+      "url": "https://amzn.to/40RFJTd",
+      "image": "/images/sp1.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-5",
+      "title": "電気技術者の実務理論",
+      "description": "",
+      "url": "https://link.amazon/B05rQUKdL",
+      "image": "/images/jitumu.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-6",
+      "title": "端子をガッチリ掴む延長コード",
+      "description": "リレー試験などに重宝します",
+      "url": "https://link.amazon/B0iJ5xX3t",
+      "image": "/images/20261129-1.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-7",
+      "title": "マグキャッチ（ドライバ磁石化）",
+      "description": "リレー試験の必須アイテム",
+      "url": "https://link.amazon/B01qUgSxF",
+      "image": "/images/mag.jpg",
+      "enabled": true
+    },
+    {
+      "id": "existing-8",
+      "title": "振動センサー（傾斜センサー）",
+      "description": "VCBとの連動試験で重宝",
+      "url": "https://link.amazon/B02xsCvHh",
+      "image": "/images/sindou.jpg",
+      "enabled": true
+    }
+  ]
+}
