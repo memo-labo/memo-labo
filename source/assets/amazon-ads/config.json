@@ -70,6 +70,14 @@
       "url": "https://link.amazon/B02xsCvHh",
       "image": "/images/sindou.jpg",
       "enabled": true
+    },
+    {
+      "id": "eac0406e-b423-4c06-aa36-4e15a9d56afb",
+      "title": "HIOKIカードテスター",
+      "description": "",
+      "url": "https://link.amazon/B07N0Nwhd",
+      "image": "/assets/amazon-ads/images/a0b04e4d2e5c61d396da1cb66d3dfebe8a30c1fb4adf0d7d52af9b95dcecc179.webp",
+      "enabled": true
     }
   ]
 }
