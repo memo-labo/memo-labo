@@ -45,3 +45,21 @@ node --test tests/worker.test.mjs
 ## 注意
 
 DNSや本番ドメインは、テスト環境で確認が終わるまで変更しません。
+
+## 記事管理画面
+
+公開先の `/editor/` を開くと、公開済みの個別記事を検索・選択できます。管理モードをオンにすると、個別記事に編集リンクを表示します（表示設定のみブラウザに記憶されます）。
+
+- 本文編集：ルートの通常記事PHP（標準のheader/footer includeで囲まれた安全なHTML本文）が対象。動的PHP、スクリプト、フォームなどがある記事は本文をロックします。記事のSEO情報は `source/editor-meta.json` に保存されます。
+- スクリーンショット：ブラウザ上でWebPに圧縮。新規の圧縮画像だけを `source/images/editor/` に保存します。元画像は保存しません。
+- GitHub認証：memo-labo/memo-laboのみを選択した Fine-grained personal access token（Contents: Read and write）。トークンは管理画面のメモリにのみ保持し、永続保存しません。
+- 公開：保存前に変更内容とGitの元ファイルを照合し、記事・SEO設定・画像を一回のコミットで保存。既存のCloudflareデプロイが開始されます。
+- 管理画面はサイトマップの対象外で、広告・計測スクリプトを読み込みません。未認証でも公開記事の編集画面は閲覧できますが、GitHubへの書き込みにはリポジトリ権限が必要です。
+
+ブラウザ編集の自動テスト（GitHubのモックを使用し、実際には公開しません）：
+
+```bash
+python -m pip install playwright pillow
+python -m playwright install chromium
+python tests/editor_browser.py
+```

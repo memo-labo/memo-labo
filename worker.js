@@ -97,6 +97,32 @@ async function serveHtml(response, request) {
     .transform(response);
 }
 
+// Management pages have no advertising, analytics or third-party scripts.
+const EDITOR_HEADERS = {
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'",
+  'X-Robots-Tag': 'noindex, nofollow',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'X-Frame-Options': 'DENY',
+};
+
+async function serveEditor(request, env, url) {
+  if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed', {status:405, headers:EDITOR_HEADERS});
+  if (url.pathname === '/editor' || url.pathname === '/editor/index.html') {
+    url.pathname='/editor/';
+    return Response.redirect(url.toString(),301);
+  }
+  if (url.pathname === '/editor/') url.pathname='/editor/index.html';
+  else if (!/^\/editor\/(?:editor\.(?:js|css)|admin-mode\.js|manifest\.json|articles\/[A-Za-z0-9_-]+\.json)$/.test(url.pathname))
+    return new Response('Not found',{status:404,headers:EDITOR_HEADERS});
+  const asset=await env.ASSETS.fetch(new Request(url.toString(),request));
+  const headers=new Headers(asset.headers);
+  for(const [key,value] of Object.entries(EDITOR_HEADERS)) headers.set(key,value);
+  return new Response(asset.body,{status:asset.status,headers});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -109,6 +135,7 @@ export default {
     }
 
     const path = url.pathname;
+    if (path === "/editor" || path.startsWith("/editor/")) return serveEditor(request, env, url);
     if (path === "/b/" || path === "/b/index.php" || path === "/b/index.html") {
       url.pathname = "/";
       return Response.redirect(url.toString(), 301);

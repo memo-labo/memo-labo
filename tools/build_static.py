@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import csv, html, json, re, shutil, sys
+import csv, html, json, re, shutil, sys, hashlib
 
 SITE='https://memo-labo.com'; GA='G-R90T9GG6PR'
 EXCLUDE={'header.php','header2.php','footer.php','functions.php','script.php','search.php','random.php','sitemap.php','count.php','link.php'}
@@ -50,6 +50,81 @@ def seo_overrides(src, kind):
     if not match:return {}
     return dict(re.findall(r'"([^"\n]+)"\s*=>\s*"([^"\n]*)"',match.group(1)))
 
+EDITOR_PATH = re.compile(r'^[A-Za-z0-9_-]+\.php$')
+EDITOR_EXCLUDE = EXCLUDE | {'index.php', '404.php', 'config.php'}
+EDITOR_META = 'editor-meta.json'
+
+def editor_meta(src):
+    path = src / EDITOR_META
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(data, dict):
+        raise ValueError('Invalid editor metadata')
+    cleaned = {}
+    for key, entry in data.items():
+        if not isinstance(key, str) or not EDITOR_PATH.fullmatch(key.lstrip('/')) or key != '/' + key.lstrip('/') or key.lstrip('/') in EDITOR_EXCLUDE or not isinstance(entry, dict):
+            raise ValueError('Invalid article metadata path')
+        values = {}
+        for name, limit in [('title', 200), ('description', 500)]:
+            if name in entry:
+                value = entry[name]
+                if not isinstance(value, str) or not value.strip() or len(value) > limit:
+                    raise ValueError('Invalid article metadata value')
+                values[name] = value
+        cleaned[key] = values
+    return cleaned
+
+def editor_override(src, rel, key, default):
+    return editor_meta(src).get('/' + rel.as_posix(), {}).get(key, default)
+
+def editor_source(raw):
+    """Read only article HTML between the exact standard PHP includes; never execute PHP."""
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        return None
+    first = re.match(r'^\ufeff?\s*<\?php\s+include\s*\(\s*["\']header\.php["\']\s*\)\s*;\s*\?>', text, re.I)
+    last = re.search(r'<\?php\s+include\s*\(\s*["\']footer\.php["\']\s*\)\s*;\s*\?>\s*$', text, re.I)
+    if not first or not last or last.start() < first.end():
+        return None
+    body = text[first.end():last.start()]
+    if '<?' in body or re.search(r'<\s*/?\s*(?:script|style|object|embed|link|meta|base|form|input|textarea|button|select|template|svg|math|video|audio|applet|portal|frame|frameset|html|head|body)\b|\son[a-z]+\s*=|\b(?:srcdoc|formaction|ping|srcset|xlink:href)\s*=|(?:javascript|vbscript)\s*:|\b(?:expression|url)\s*\(|@import', body, re.I):
+        return None
+    return body
+
+def editor_eligible(rel):
+    return len(rel.parts) == 1 and EDITOR_PATH.fullmatch(rel.name) and rel.name not in EDITOR_EXCLUDE
+
+def editor_record(src,rel,rs,b):
+    raw=(src/rel).read_bytes()
+    value=editor_source(raw)
+    blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+    category,label,_=meta(rs,rel.stem)
+    home=src/'index.php'
+    if home.is_file():
+        labels=dict((code,html.unescape(re.sub(r'<[^>]+>','',name)).strip()) for name,code in re.findall(r'<h3[^>]*>(.*?)</h3>\s*<\?php\s+cat_prev\(["\']([^"\']+)["\']\)',read_text(home),re.S|re.I))
+        category=labels.get(category,category)
+    title=page_title(src,rel,rs)
+    description=article_description(src,rel,b,title+' - でんきメモ',False)
+    return {'path':'/'+rel.as_posix(),'title':title,'description':description,'category':category,'label':label,
+            'blob':blob,'editable':value is not None,'meta':editor_meta(src).get('/'+rel.as_posix(),{})}, value
+
+def make_editor(out, records):
+    assets=Path(__file__).resolve().parents[1]/'editor'
+    target=out/'editor'
+    if target.exists():
+        raise ValueError('Editor output path already exists')
+    shutil.copytree(assets,target)
+    (target/'articles').mkdir()
+    manifest=[]
+    for item, content in records:
+        manifest.append(item)
+        fname=Path(item['path']).stem+'.json'
+        (target/'articles'/fname).write_text(json.dumps({'path':item['path'],'blob':item['blob'],'editable':item['editable'],'body':content},ensure_ascii=False),encoding='utf-8')
+    manifest.sort(key=lambda row:(row['category'],row['title'],row['path']))
+    (target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+
 def page_title(src,rel,rs):
     # Root overrides must not affect unrelated articles with the same slug.
     title=next((r[3] or r[2] for r in rs if r[1]==rel.stem),'')
@@ -60,7 +135,7 @@ def page_title(src,rel,rs):
             if '<?' in title:title=''
     title=title or rel.stem
     if len(rel.parts)==1:title=SEO_TITLES.get(rel.stem,title)
-    return seo_overrides(src,'title').get('/'+rel.as_posix(),title)
+    return editor_override(src,rel,'title',seo_overrides(src,'title').get('/'+rel.as_posix(),title))
 
 def script_js(src):
     p=src/'script.php'
@@ -100,6 +175,12 @@ def page_description(b,fallback):
     if len(text)<30:return fallback
     return text[:155].rstrip(' 、。・,')+'…' if len(text)>155 else text
 
+def article_description(src,rel,b,fallback,is_index):
+    description=fallback if is_index else page_description(b,fallback)
+    if rel == Path('index.php'):
+        description='高圧受電設備、保護継電器、測定器、電気主任技術者・電気管理技術者、電気工事士・施工管理に役立つ技術メモ。'
+    return editor_override(src,rel,'description',seo_overrides(src,'description').get('/'+rel.as_posix(),description))
+
 def json_ld(canonical,title,site_title,is_index,is_root,section,description):
     website={'@type':'WebSite','@id':SITE+'/#website','name':'でんきメモ','url':SITE+'/','inLanguage':'ja'}
     org={'@type':'Organization','@id':SITE+'/#organization','name':'でんきメモ','url':SITE+'/'}
@@ -125,9 +206,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     else:site_title='でんきメモ'; index_title='でんきメモ | 高圧受電設備、保護継電器、測定器、電気主任技術者、電気管理技術者の知識'; tagline='<p>電気管理技術者の備忘録</p>'
     canonical=SITE+'/'+str(rel).replace('\\','/'); is_root=rel==Path('index.php'); is_404=rel==Path('404.php')
     if is_root:canonical=SITE+'/'
-    full=index_title if is_index else title+' - '+site_title; og_title=index_title if is_index else title; description=index_title if is_index else page_description(b,full)
-    if is_root:description='高圧受電設備、保護継電器、測定器、電気主任技術者・電気管理技術者、電気工事士・施工管理に役立つ技術メモ。'
-    description=seo_overrides(src,'description').get('/'+rel.as_posix(),description)
+    full=index_title if is_index else title+' - '+site_title; og_title=index_title if is_index else title; description=article_description(src,rel,b,full,is_index)
     logo='<h1 class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></h1>' if is_index else '<div class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></div>'; h1='' if is_index else f'<h1 class="article-title">{html.escape(title)}</h1>'
     icon_rel=Path(section,'icon',stem+'.jpg') if section in ('j','b') else Path('icon',stem+'.jpg'); image_meta=''
     if not is_index and (src/icon_rel).is_file():
@@ -136,7 +215,8 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     structured='' if is_404 else json_ld(canonical,index_title if is_index else title,site_title,is_index,is_root,section,description); extra_script=script if not section else ''
     adsense='' if is_404 else '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8063230043817903" crossorigin="anonymous"></script>'
     search='' if section else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
-    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css"><title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>{adsense}{extra_script}</head><body><div class="wrapper"><header>{logo}{tagline}</header>{search}<main>{h1}{b}{'' if is_404 else amazon_recommendation()}{'' if is_index or is_404 else related(rs,cat,'',stem)}</main><div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
+    admin_script='<script defer src="/editor/admin-mode.js?v=1"></script>' if editor_eligible(rel) else ''
+    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css"><title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>{adsense}{extra_script}{admin_script}</head><body><div class="wrapper"><header>{logo}{tagline}</header>{search}<main>{h1}{b}{'' if is_404 else amazon_recommendation()}{'' if is_index or is_404 else related(rs,cat,'',stem)}</main><div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
 
 def make_search(out,src):
     rs=rows_for(src,Path('index.php')); data=[{'url':r[1]+'.php','title':page_title(src,Path(r[1]+'.php'),rs),'label':r[2]} for r in rs if r[1]!='404' and (out/(r[1]+'.html')).is_file()]
@@ -158,15 +238,26 @@ def main(src,out):
     if out.exists():shutil.rmtree(out)
     out.mkdir(parents=True); script=script_js(src)
     for p in src.rglob('*'):
-        if not p.is_file() or '.DAV' in p.parts or p.suffix.lower()=='.php':continue
+        if not p.is_file() or '.DAV' in p.parts or p.suffix.lower()=='.php' or p.relative_to(src)==Path(EDITOR_META):continue
         q=out/p.relative_to(src);q.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,q)
-    built=[]; skipped=[]
+    built=[]; skipped=[]; editor_records=[]
     for p in src.rglob('*.php'):
         if '.DAV' in p.parts or p.name in EXCLUDE:continue
         rel=p.relative_to(src); rs=rows_for(src,rel); stem=p.stem; title=page_title(src,rel,rs); b=body(read_text(p),rs,title,src,rel)
+        if b is None and rel == Path('404.php'):
+            # Preserve the static error-page section, excluding PHP-only dynamic suggestions.
+            raw=read_text(p)
+            start=raw.find('<link rel="stylesheet" href="404.css">')
+            end=raw.rfind('<?php include("footer.php"); ?>')
+            if start >= 0 and end > start:
+                b=raw[start:end]
+                b=re.sub(r'<\?php if\(\$suggestions\): \?>.*?<\?php endif; \?>','',b,flags=re.S)
+                b=b.replace('href="404.css"','href="/404.css"').replace('action="/search.php"','action="/search"')
+                if '<?' in b:b=None
         if b is None:skipped.append(str(rel));continue
         q=(out/rel).with_suffix('.html');q.parent.mkdir(parents=True,exist_ok=True);q.write_text(render(rel,stem,b,rs,script,src,p.name=='index.php'),encoding='utf-8');built.append(str(rel))
-    make_search(out,src); make_seo_files(out,built)
+        if editor_eligible(rel):editor_records.append(editor_record(src,rel,rs,b))
+    make_search(out,src); make_seo_files(out,built); make_editor(out,editor_records)
     (out/'BUILD_REPORT.txt').write_text(f'built={len(built)}\nskipped_dynamic={len(skipped)}\n\nSKIPPED\n'+'\n'.join(skipped),encoding='utf-8'); print('built',len(built),'skipped',len(skipped))
 if __name__=='__main__':
     if len(sys.argv)!=3:raise SystemExit('usage: build_static.py SOURCE_DIR OUTPUT_DIR')

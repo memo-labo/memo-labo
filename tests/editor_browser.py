@@ -1,0 +1,90 @@
+import json, threading, functools, hashlib, base64, re, io, tempfile, sys
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from PIL import Image
+repo=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(repo/'tools'))
+import build_static
+tmp=tempfile.TemporaryDirectory()
+root=Path(tmp.name)
+(root/'source').mkdir()
+(root/'source'/'data.csv').write_text('x,qb_clean,清掃,清掃メモ\n',encoding='utf-8')
+(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><p>テスト記事です。</p>\n<?php include("footer.php"); ?>\n',encoding='utf-8')
+build_static.main(root/'source',root/'dist')
+CSP="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'"
+class Handler(SimpleHTTPRequestHandler):
+ def end_headers(self):
+  if self.path.startswith('/editor/'): self.send_header('Content-Security-Policy',CSP);self.send_header('Cache-Control','no-store')
+  super().end_headers()
+ def log_message(self,*a):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root/'dist')))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+origin=f'http://127.0.0.1:{server.server_port}'
+source=(root/'source/qb_clean.php').read_bytes();sha=hashlib.sha1(b'blob '+str(len(source)).encode()+b'\0'+source).hexdigest()
+requests=[]
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+ page=browser.new_page();page.on('pageerror',lambda e: print('PAGE ERROR',str(e)))
+ page.on('dialog',lambda d:d.accept('清掃の参考画像'))
+ def route(r):
+  u=r.request.url.split('https://api.github.com/repos/memo-labo/memo-labo',1)[1];method=r.request.method
+  data=r.request.post_data_json if method in ('POST','PATCH') else None
+  requests.append((method,u,data))
+  if method=='OPTIONS':
+   r.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'});return
+  resp={};status=200
+  if u=='':resp={'full_name':'memo-labo/memo-labo'}
+  elif u=='/git/ref/heads/main':resp={'object':{'sha':'a'*40}}
+  elif u=='/git/commits/'+'a'*40:resp={'tree':{'sha':'b'*40}}
+  elif u.startswith('/contents/source/qb_clean.php?'):resp={'sha':sha,'content':base64.b64encode(source).decode()}
+  elif u.startswith('/contents/source/editor-meta.json?'):status=404;resp={'message':'Not Found'}
+  elif u.startswith('/contents/source/images/editor/'):status=404;resp={'message':'Not Found'}
+  elif u=='/git/blobs':resp={'sha':'c'*40}
+  elif u=='/git/trees':resp={'sha':'d'*40}
+  elif u=='/git/commits':resp={'sha':'e'*40}
+  elif u=='/git/refs/heads/main':resp={'object':{'sha':'e'*40}}
+  else:status=500;resp={'message':'unexpected '+u}
+  r.fulfill(status=status,json=resp,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'})
+ page.route('https://api.github.com/repos/memo-labo/memo-labo**',route)
+ page.goto(origin+'/editor/?article=%2Fqb_clean.php')
+ page.get_by_text('編集できます。',exact=True).wait_for(timeout=10000)
+ frame=page.frame_locator('#visual')
+ assert frame.locator('body').get_attribute('contenteditable')=='true'
+ print('Frame loaded',frame.locator('body').inner_text()[:90])
+ page.locator('#title').fill('テストタイトル')
+ page.locator('#description').fill('テストSEO説明文')
+ frame.locator('body').press('End')
+ frame.locator('body').press('Control+End')
+ frame.locator('body').press('Enter')
+ frame.locator('body').type('テスト追記')
+ # Add a real PNG via the UI file input. Only the compressed WebP should enter the commit.
+ im=Image.new('RGB',(2200,1300),(232,239,242));buf=io.BytesIO();im.save(buf,format='PNG')
+ page.locator('#image-file').set_input_files({'name':'screenshot.png','mimeType':'image/png','buffer':buf.getvalue()})
+ page.wait_for_function("document.querySelector('#image-status').textContent.includes('WebP・')",timeout=12000)
+ print(page.locator('#image-status').inner_text())
+ assert frame.locator('img[data-editor-asset]').count()==1
+ page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
+ assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
+ page.locator('#visual-btn').click();page.locator('#visual').wait_for(state='visible')
+ assert frame.locator('img[data-editor-asset]').count()==1
+ page.locator('#auth-toggle').click();page.locator('#token').fill('github_pat_TEST_ONLY_MOCK');page.locator('#connect').click()
+ page.get_by_text('接続済み：memo-labo/memo-labo（保存時に書き込み権限を確認）',exact=True).wait_for()
+ assert page.locator('#token').input_value()=='' 
+ assert page.evaluate("JSON.stringify(localStorage)").find('github_pat_')<0
+ page.locator('#save').click();page.locator('#confirm-save').click()
+ page.get_by_text('GitHubへの保存完了。Cloudflareへの反映を待っています。',exact=True).wait_for(timeout=15000)
+ tree=next(data for method,u,data in requests if u=='/git/trees')
+ entries={e['path']:e for e in tree['tree']}
+ assert 'source/qb_clean.php' in entries and 'source/editor-meta.json' in entries
+ assert 'テスト追記' in entries['source/qb_clean.php']['content'] and 'テストタイトル' in entries['source/editor-meta.json']['content']
+ assert entries['source/qb_clean.php']['content'].startswith('<?php include("header.php"); ?>')
+ assert entries['source/qb_clean.php']['content'].rstrip().endswith('<?php include("footer.php"); ?>')
+ assert len([k for k in entries if re.fullmatch(r'source/images/editor/[0-9a-f]{64}\.webp',k)])==1
+ assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
+ blob=next(data for method,u,data in requests if u=='/git/blobs')
+ binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
+ print('Mock publish verified',list(entries), 'compressed bytes',len(binary))
+ browser.close()
+server.shutdown()
+tmp.cleanup()
