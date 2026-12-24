@@ -2,14 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import worker from '../worker.js';
-import {cleanConfig,selectAds,affiliateURL,officialImage,localImage,articleGroup,REPO_CONFIG_PATH} from '../source/assets/amazon-ads.js';
-const cfg=cleanConfig(JSON.parse(readFileSync(new URL('../source/assets/amazon-ads/config.json',import.meta.url),'utf8')));
-test('eight existing ads imported with original links and description',()=>{
- assert.equal(cfg.ads.length,8);
- assert.equal(cfg.ads[0].url,'https://amzn.to/4fJ2QUA');
- assert.equal(cfg.ads[0].description,'新人電気主任技術者 必読！');
- assert.equal(cfg.ads[0].image,'/images/hon1.jpg');
+import {createAdCard,cleanConfig,selectAds,affiliateURL,officialImage,localImage,articleGroup,REPO_CONFIG_PATH} from '../source/assets/amazon-ads.js';
+// The saved advertisements are edited by the site owner; use a fixed fixture for behavior tests.
+const cfg=cleanConfig({version:1,enabled:true,maxPerPage:4,groups:{articles:true,home:true},ads:Array.from({length:4},(_,i)=>({id:'fixture-'+i,title:'Fixture '+i,description:'Test description',url:'https://amzn.to/test-'+i,image:'/images/hon1.jpg',enabled:true}))});
+test('saved ad configuration is valid regardless of how many ads the owner registered',()=>{
+ assert.doesNotThrow(()=>cleanConfig(JSON.parse(readFileSync(new URL('../source/assets/amazon-ads/config.json',import.meta.url),'utf8'))));
  assert.equal(REPO_CONFIG_PATH,'source/assets/amazon-ads/config.json');
+});
+test('ad has exactly two rows: linked image and linked title, no extra description',()=>{
+ const previous=globalThis.document;
+ class Element {
+  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={}}
+  append(...children){this.children.push(...children)}
+  setAttribute(n,v){this.attributes[n]=v}
+  addEventListener(){}
+ }
+ globalThis.document={createElement:tag=>new Element(tag)};
+ try{
+  const ad=cfg.ads[0],card=createAdCard(ad);
+  assert.deepEqual(card.children.map(e=>e.tagName),['A','A']);
+  for(const a of card.children){assert.equal(a.href,ad.url);assert.match(a.rel,/sponsored/)}
+  assert.deepEqual(card.children[0].children.map(e=>e.tagName),['IMG']);
+  assert.equal(card.children[1].textContent,'広告：'+ad.title);
+  assert.equal(card.children[1].children.length,0);
+  const preview=createAdCard(ad,{preview:true});
+  assert.deepEqual(preview.children.map(e=>e.tagName),['SPAN','SPAN']);
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous}
 });
 test('URL validation rejects spoofed domains and non-HTTPS',()=>{
  assert.equal(affiliateURL('https://amzn.to/abc'),'https://amzn.to/abc');
