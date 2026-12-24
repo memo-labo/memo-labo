@@ -23,9 +23,21 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
 source=(root/'source/qb_clean.php').read_bytes();sha=hashlib.sha1(b'blob '+str(len(source)).encode()+b'\0'+source).hexdigest()
 requests=[]
+saved_credentials={}
+mediations=[]
+rejected=False
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
- page=browser.new_page();page.on('pageerror',lambda e: print('PAGE ERROR',str(e)))
+ context=browser.new_context()
+ # A browser-owned credential vault is mocked in the test host, never in web storage.
+ context.expose_function('mockStoreCredential',lambda c:saved_credentials.update(c))
+ context.expose_function('mockGetCredential',lambda mediation:mediations.append(mediation) or ({**saved_credentials,'type':'password'} if saved_credentials else None))
+ context.expose_function('mockPreventSilentAccess',lambda:mediations.append('preventSilentAccess'))
+ context.add_init_script('''
+ Object.defineProperty(window,'PasswordCredential',{value:class PasswordCredential {constructor(c){Object.assign(this,c);this.type='password'}}});
+ Object.defineProperty(navigator,'credentials',{value:{store:async c=>{await mockStoreCredential({id:c.id,password:c.password});return c},get:async o=>mockGetCredential(o.mediation),preventSilentAccess:async()=>mockPreventSilentAccess()}});
+ ''')
+ page=context.new_page();page.on('pageerror',lambda e: print('PAGE ERROR',str(e)))
  page.on('dialog',lambda d:d.accept('清掃の参考画像'))
  def route(r):
   u=r.request.url.split('https://api.github.com/repos/memo-labo/memo-labo',1)[1];method=r.request.method
@@ -33,7 +45,10 @@ with sync_playwright() as p:
   requests.append((method,u,data))
   if method=='OPTIONS':
    r.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'});return
+  assert r.request.headers.get('authorization')=='Bearer github_pat_TEST_ONLY_MOCK'
   resp={};status=200
+  if rejected:
+   r.fulfill(status=401,json={'message':'Bad credentials'},headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'});return
   if u=='':resp={'full_name':'memo-labo/memo-labo'}
   elif u=='/git/ref/heads/main':resp={'object':{'sha':'a'*40}}
   elif u=='/git/commits/'+'a'*40:resp={'tree':{'sha':'b'*40}}
@@ -68,10 +83,13 @@ with sync_playwright() as p:
  assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
  page.locator('#visual-btn').click();page.locator('#visual').wait_for(state='visible')
  assert frame.locator('img[data-editor-asset]').count()==1
- page.locator('#auth-toggle').click();page.locator('#token').fill('github_pat_TEST_ONLY_MOCK');page.locator('#connect').click()
+ page.locator('#auth-toggle').click();page.locator('#token').fill('github_pat_TEST_ONLY_MOCK');page.locator('#remember-token').check();page.locator('#connect').click()
  page.get_by_text('接続済み：memo-labo/memo-labo（保存時に書き込み権限を確認）',exact=True).wait_for()
  assert page.locator('#token').input_value()=='' 
- assert page.evaluate("() => JSON.stringify(localStorage)").find('github_pat_')<0
+ expect(page.locator('#credential-status')).to_contain_text('ブラウザの保存確認')
+ assert saved_credentials=={'id':'memo-labo','password':'github_pat_TEST_ONLY_MOCK'}
+ assert 'preventSilentAccess' in mediations
+ assert page.evaluate("() => JSON.stringify([localStorage,sessionStorage])").find('github_pat_')<0
  page.locator('#save').click();page.locator('#confirm-save').click()
  page.get_by_text('GitHubへの保存完了。Cloudflareへの反映を待っています。',exact=True).wait_for(timeout=15000)
  tree=next(data for method,u,data in requests if u=='/git/trees')
@@ -85,6 +103,30 @@ with sync_playwright() as p:
  blob=next(data for method,u,data in requests if u=='/git/blobs')
  binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
  print('Mock publish verified',list(entries), 'compressed bytes',len(binary))
+ # Reload and new tab: never silently retrieve; use explicit browser credential selection.
+ before=len(mediations)
+ page.reload()
+ expect(page.locator('#saved-connect-top')).to_be_visible()
+ expect(page.locator('#auth-toggle')).to_have_text('GitHub接続')
+ assert len(mediations)==before
+ page.locator('#saved-connect-top').click()
+ expect(page.locator('#auth-toggle')).to_have_text('GitHub接続済み')
+ expect(page.locator('#credential-status')).to_contain_text('保存済みトークンで再接続')
+ assert mediations[-2:]==['required','preventSilentAccess']
+ assert page.locator('#token').input_value()==''
+ assert page.evaluate("() => JSON.stringify([localStorage,sessionStorage])").find('github_pat_')<0
+ page.locator('#disconnect').click()
+ expect(page.locator('#auth-toggle')).to_have_text('GitHub接続')
+ expect(page.locator('#auth-status')).to_have_text('接続を解除しました。')
+ # A rejected/expired stored credential must not create a connected state.
+ rejected=True
+ page.locator('#saved-connect').click()
+ expect(page.locator('#auth-status')).to_contain_text('GitHub 401')
+ expect(page.locator('#auth-toggle')).to_have_text('GitHub接続')
+ rejected=False
+ page.locator('#saved-connect').click()
+ expect(page.locator('#auth-toggle')).to_have_text('GitHub接続済み')
+ print('Credential opt-in, reconnection, disconnection and expiry verified.')
  browser.close()
 server.shutdown()
 tmp.cleanup()
