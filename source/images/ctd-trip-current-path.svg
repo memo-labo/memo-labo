@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 510" role="img" aria-labelledby="title desc">
+<title id="title">CTDの充電不足時に継続するトリップ回路電流</title>
+<desc id="desc">交流電源からSi1、充電抵抗R1、DCプラス、閉じたUVR b接点、閉じたVCB 52a接点、引外しコイルSTC、DCマイナス、Si2を経て交流電源に戻る経路を赤で示す。コンデンサCはDC出力に並列接続される。</desc>
+<rect width="640" height="510" rx="12" fill="#fff"/>
+<g font-family="sans-serif" fill="#253344">
+<text x="320" y="31" text-anchor="middle" font-weight="bold" font-size="23">継続して電流が流れる経路（簡略図）</text>
+<rect x="125" y="55" width="285" height="361" rx="8" fill="#f6f9fb" stroke="#9baebb" stroke-dasharray="7 5"/>
+<text x="140" y="80" font-size="18" font-weight="bold">CTD内部</text>
+<rect x="422" y="55" width="204" height="361" rx="8" fill="#f6f9fb" stroke="#9baebb" stroke-dasharray="7 5"/>
+<text x="524" y="80" text-anchor="middle" font-size="18" font-weight="bold">外部引外し回路</text>
+<g stroke="#c62525" fill="none" stroke-width="3.5" stroke-linejoin="round">
+<path d="M64 226 V116 H165 M190 116 H219 M283 116 H464 V170 M464 198 V243 M464 271 V309 M464 359 V387 H190 M165 387 H64 V274"/>
+<path d="M165 105 L185 116 L165 127 Z" fill="#c62525"/><path d="M190 102 V130"/>
+<path d="M219 116 L227 104 L235 128 L243 104 L251 128 L259 104 L267 128 L275 104 L283 116"/>
+<path d="M190 376 L170 387 L190 398 Z" fill="#c62525"/><path d="M165 373 V401"/>
+<path d="M464 170 V198 M464 243 V271"/>
+<circle cx="464" cy="170" r="4" fill="#fff"/><circle cx="464" cy="198" r="4" fill="#fff"/>
+<circle cx="464" cy="243" r="4" fill="#fff"/><circle cx="464" cy="271" r="4" fill="#fff"/>
+<rect x="449" y="309" width="30" height="50" rx="3" fill="#fff"/>
+<path d="M449 355 L479 313"/>
+</g>
+<g fill="#c62525">
+<path d="M202 110 L214 116 L202 122 Z M366 110 L378 116 L366 122 Z M458 219 L464 231 L470 219 Z M458 281 L464 293 L470 281 Z M278 381 L266 387 L278 393 Z M94 381 L82 387 L94 393 Z"/>
+</g>
+<g stroke="#253344" fill="none" stroke-width="2.5">
+<circle cx="64" cy="250" r="24" fill="#fff"/><path d="M47 250 C52 234 59 234 64 250 S76 266 81 250"/>
+<path d="M330 116 V241 M330 259 V387 M309 241 H351 M309 259 H351"/>
+</g>
+<g fill="#253344"><circle cx="330" cy="116" r="4"/><circle cx="330" cy="387" r="4"/></g>
+<g font-size="16">
+<text x="64" y="295" text-anchor="middle">AC電源</text>
+<text x="120" y="106" text-anchor="end">AC1</text><text x="120" y="376" text-anchor="end">AC2</text>
+<text x="178" y="148" text-anchor="middle">Si1</text><text x="178" y="366" text-anchor="middle">Si2</text>
+<text x="251" y="99" text-anchor="middle" fill="#b91c1c" font-weight="bold">R1</text>
+<text x="251" y="151" text-anchor="middle" fill="#b91c1c">充電抵抗・発熱</text>
+<text x="297" y="223" text-anchor="end" font-weight="bold">C</text>
+<text x="297" y="279" text-anchor="end">充電不足</text>
+<text x="405" y="106" text-anchor="end">DC＋</text><text x="405" y="377" text-anchor="end">DC−</text>
+<text x="482" y="178" font-weight="bold">UVR b接点</text><text x="482" y="198">（閉）</text>
+<text x="482" y="251" font-weight="bold">VCB 52a接点</text><text x="482" y="271">（閉）</text>
+<text x="490" y="329" font-weight="bold">STC</text><text x="490" y="350">引外しコイル</text>
+</g>
+<path d="M32 445 H72" stroke="#c62525" stroke-width="4"/><path d="M62 439 L74 445 L62 451 Z" fill="#c62525"/>
+<text x="84" y="451" font-size="17" font-weight="bold" fill="#b91c1c">交流入力からの反復通電経路（導通する半周期）</text>
+<text x="32" y="480" font-size="15">充電不足でVCBが切れなければ52aが閉じたままとなる。</text>
+<text x="32" y="500" font-size="13" fill="#526171">原理図：放電・表示・サージ保護回路は省略。実機結線図に従うこと。</text>
+</g></svg>
