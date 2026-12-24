@@ -78,6 +78,22 @@
       "url": "https://link.amazon/B07N0Nwhd",
       "image": "/assets/amazon-ads/images/a0b04e4d2e5c61d396da1cb66d3dfebe8a30c1fb4adf0d7d52af9b95dcecc179.webp",
       "enabled": true
+    },
+    {
+      "id": "cb13835f-1106-4fa7-9a6b-2b3ffb185ef6",
+      "title": "Jackery (ジャクリ) ポータブル電源",
+      "description": "",
+      "url": "https://link.amazon/B0g0Z61v2",
+      "image": "/assets/amazon-ads/images/63d8d60e743bd494379f87433d9d9a22a4f9371cebc654a38e3556caa225b283.webp",
+      "enabled": true
+    },
+    {
+      "id": "da391688-cec6-476c-a502-e4fd50d40927",
+      "title": "ヒューズホルダー付テストリード",
+      "description": "",
+      "url": "https://link.amazon/B0aSASQd5",
+      "image": "/assets/amazon-ads/images/cd548fcc94b0d74ad0c8b3f8275d066597f02cfc4ba75c2016995cc5d06080c8.webp",
+      "enabled": true
     }
   ]
 }
