@@ -115,11 +115,14 @@ async function serveEditor(request, env, url) {
     return Response.redirect(url.toString(),301);
   }
   if (url.pathname === '/editor/') url.pathname='/editor/index.html';
-  else if (!/^\/editor\/(?:editor\.(?:js|css)|admin-mode\.js|manifest\.json|articles\/[A-Za-z0-9_-]+\.json)$/.test(url.pathname))
+  else if (!/^\/editor\/(?:editor\.(?:js|css)|ads\.(?:html|js|css)|admin-mode\.js|manifest\.json|articles\/[A-Za-z0-9_-]+\.json)$/.test(url.pathname))
     return new Response('Not found',{status:404,headers:EDITOR_HEADERS});
   const asset=await env.ASSETS.fetch(new Request(url.toString(),request));
   const headers=new Headers(asset.headers);
   for(const [key,value] of Object.entries(EDITOR_HEADERS)) headers.set(key,value);
+  if (url.pathname === '/editor/ads.html') {
+    headers.set('Content-Security-Policy', EDITOR_HEADERS['Content-Security-Policy'].replace("img-src 'self' blob: data:", "img-src 'self' blob: data: https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://images-fe.ssl-images-amazon.com https://images-eu.ssl-images-amazon.com https://images.amazon.com https://images.amazon.co.jp"));
+  }
   return new Response(asset.body,{status:asset.status,headers});
 }
 

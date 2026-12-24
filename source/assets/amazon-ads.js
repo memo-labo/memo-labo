@@ -1,0 +1,72 @@
+// Shared validation and public rendering. No cookies, tracking or third-party scripts.
+export const CONFIG_PATH='assets/amazon-ads/config.json';
+export const IMAGE_PREFIX='/assets/amazon-ads/images/';
+export const REPO_CONFIG_PATH='source/'+CONFIG_PATH;
+export const DISCLOSURE='Amazonのアソシエイトとして、でんきメモは適格販売により収入を得ています。';
+export const GROUPS=['articles','home'];
+export const MAX_ADS=50;
+const SHOP_HOSTS=new Set(['amazon.co.jp','www.amazon.co.jp','m.amazon.co.jp','amazon.com','www.amazon.com','amzn.to','amzn.asia','link.amazon']);
+const IMAGE_HOSTS=new Set(['m.media-amazon.com','images-na.ssl-images-amazon.com','images-fe.ssl-images-amazon.com','images-eu.ssl-images-amazon.com','images.amazon.com','images.amazon.co.jp']);
+function approvedHTTPS(raw,hosts){
+ if(typeof raw!=='string'||raw.length>2500||raw!==raw.trim()||/[\x00-\x20\x7f]/.test(raw))return null;
+ try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&hosts.has(u.hostname)&&u.pathname!=='/'?raw:null}catch{return null}
+}
+export const affiliateURL=raw=>approvedHTTPS(raw,SHOP_HOSTS);
+const LEGACY_IMAGES=new Set(["/images/hon1.jpg", "/images/dk1.jpg", "/images/trouble1.jpg", "/images/sp1.jpg", "/images/jitumu.jpg", "/images/20261129-1.jpg", "/images/mag.jpg", "/images/sindou.jpg"]);
+export const localImage=raw=>LEGACY_IMAGES.has(raw)||typeof raw==='string'&&/^\/assets\/amazon-ads\/images\/[a-f0-9]{64}\.(?:webp|jpg|png)$/.test(raw);
+export const officialImage=raw=>approvedHTTPS(raw,IMAGE_HOSTS);
+export const imageURL=raw=>localImage(raw)?raw:officialImage(raw);
+export function cleanConfig(raw){
+ if(!raw||raw.version!==1||typeof raw.enabled!=='boolean'||![1,2,3,4].includes(raw.maxPerPage)||!raw.groups||GROUPS.some(g=>typeof raw.groups[g]!=='boolean')||!Array.isArray(raw.ads)||raw.ads.length>MAX_ADS)throw Error('広告設定の形式が正しくありません。');
+ const ids=new Set();
+ const ads=raw.ads.map(a=>{
+  if(!a||typeof a.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(a.id)||ids.has(a.id)||typeof a.enabled!=='boolean'||typeof a.title!=='string'||a.title.length>100||typeof a.description!=='string'||a.description.length>160||!affiliateURL(a.url)||!imageURL(a.image))throw Error('広告データを確認してください。');
+  ids.add(a.id);return {id:a.id,title:a.title.trim(),description:a.description.trim(),url:a.url,image:a.image,enabled:a.enabled};
+ });
+ return {version:1,enabled:raw.enabled,maxPerPage:raw.maxPerPage,groups:Object.fromEntries(GROUPS.map(x=>[x,raw.groups[x]])),ads};
+}
+export function articleGroup(path,marker){
+ if(path==='/editor'||path.startsWith('/editor/')||['/404.php','/404.html','/search','/search.php','/search.html'].includes(path))return null;
+ return GROUPS.includes(marker)?marker:null;
+}
+export function selectAds(config,group,articleLimit,random=Math.random){
+ if(!config.enabled||!group||config.groups[group]!==true)return [];
+ const items=config.ads.filter(a=>a.enabled),limit=Math.min(items.length,config.maxPerPage,articleLimit);
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+ const seen=new Set();return items.filter(a=>{if(seen.has(a.url))return false;seen.add(a.url);return true}).slice(0,limit);
+}
+export function createAdCard(ad,{src=ad.image,disclose=true,preview=false}={}){
+ const el=document.createElement('aside');el.className='nb-amazon-ad';el.setAttribute('aria-label','広告（Amazonアソシエイト）');
+ const label=document.createElement('span');label.className='nb-ad-label';label.textContent='広告・PR';
+ const card=document.createElement(preview?'div':'a');card.className='nb-ad-card';
+ if(!preview){card.href=ad.url;card.target='_blank';card.rel='sponsored nofollow noopener noreferrer'}
+ const img=document.createElement('img');img.className='nb-ad-image';img.src=src;img.alt=ad.title||'Amazonの商品紹介';img.loading=preview?'eager':'lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+ img.addEventListener('error',()=>{img.hidden=true});
+ const copy=document.createElement('div');copy.className='nb-ad-copy';
+ const title=document.createElement('strong');title.textContent=ad.title||'Amazonで商品を見る';
+ const cta=document.createElement('span');cta.className='nb-ad-cta';cta.textContent='Amazonで見る ↗';
+ copy.append(title);if(ad.description){const desc=document.createElement('span');desc.className='nb-ad-description';desc.textContent=ad.description;copy.append(desc)}copy.append(cta);card.append(img,copy);el.append(label,card);
+ if(disclose){const p=document.createElement('p');p.className='nb-ad-disclosure';p.textContent=DISCLOSURE;el.append(p)}
+ return el;
+}
+async function renderPublic(){
+ if(window.top!==window.self||document.querySelector('.nb-amazon-ad'))return;
+ const body=document.querySelector('main[data-amazon-ad-page]'),group=articleGroup(location.pathname,body?.dataset.amazonAdPage);
+ if(!group||!body)return;
+ try{
+  const response=await fetch('/'+CONFIG_PATH,{cache:'no-cache',credentials:'omit'});if(!response.ok)return;
+  const config=cleanConfig(await response.json());
+  const related=body.querySelector(':scope > .related-pages,:scope > .related-links');
+  const headings=Array.from(body.children).filter(e=>e.matches('h2,h3')&&(!related||e.compareDocumentPosition(related)&Node.DOCUMENT_POSITION_FOLLOWING));
+  const textLength=Array.from(body.childNodes).filter(e=>e!==related&&!(e.nodeType===1&&e.matches('script,style,.related-pages,.related-links,.article-title,h1'))).reduce((n,e)=>n+(e.textContent||'').replace(/\s/g,'').length,0);
+  const weight=textLength+Array.from(body.children).filter(e=>e.matches('img,figure,table,iframe')).length*350;
+  const limit=Math.min(weight<800?1:weight<2200?2:weight<4500?3:4,Math.max(1,headings.length+1));
+  const ads=selectAds(config,group,limit);if(!ads.length)return;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=1';document.head.append(css);
+  const anchors=ads.slice(0,-1).map((_,i)=>headings[Math.min(headings.length-1,Math.floor(headings.length*(i+1)/ads.length))]);
+  ads.forEach((ad,i)=>{const card=createAdCard(ad,{disclose:i===0});const anchor=anchors[i]||related;if(anchor)body.insertBefore(card,anchor);else body.append(card)});
+ }catch{/* Invalid or unavailable settings must not create broken ads. */}
+}
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&!location.pathname.startsWith('/editor/')){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPublic,{once:true});else renderPublic();
+}
