@@ -11,10 +11,6 @@ crosslinked polyethylene insulated PVC sheathed cable<br><br>
 
 <h2>CVケーブルの構造</h2>
 
-<br>
-<img src="images/cv/2.png" style="max-width:650px;">
-<br>
-
 ■絶縁体<br>
 架橋ポリエチレン<br><br>
 
@@ -65,8 +61,6 @@ CVケーブルの一番外側にあるもの。<br>
 
 
 <h2>EEタイプとは？</h2>
-
-<img src="images/cv/1.png" style="width:150px;"><br>
 
 内部半導電層、架橋ポリエチレン絶縁体、外部半導電層の３層を、同時に押し出した構造のもの。<br>
 水トリ－対策上、信頼性の高いケーブル。<br><br>
