@@ -196,6 +196,8 @@ def json_ld(canonical,title,site_title,is_index,is_root,section,description):
         breadcrumb={'@type':'BreadcrumbList','@id':canonical+'#breadcrumb','itemListElement':items}; data={'@context':'https://schema.org','@graph':[website,page,breadcrumb]}
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
 
+PROFILE = '<section class="portal-profile portal-panel" aria-labelledby="portal-profile-title"><h2 id="portal-profile-title">プロフィール</h2><div class="portal-profile-body"><span class="portal-profile-icon" aria-hidden="true">👷</span><strong>でんきメモ 管理人</strong><p>関東の保安法人に勤務する一般男性。保護継電器のリレー試験や年次点検での応援業務を通じて気づいたことをメモしています。</p></div></section>'
+
 def render(rel,stem,b,rs,script,src,is_index=False):
     cat,label,_=meta(rs,stem); title=page_title(src,rel,rs); depth=len(rel.parts)-1; root='../'*depth; section=rel.parts[0] if depth else ''
     if section=='j':site_title='電気工事士メモ'; index_title='電気工事士・電気施工管理メモ'; tagline=''
@@ -204,6 +206,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     canonical=SITE+'/'+str(rel).replace('\\','/'); is_root=rel==Path('index.php'); is_404=rel==Path('404.php'); is_article=not is_index and not is_404
     if is_root:canonical=SITE+'/'
     if is_article:b=strip_missing_images(b,src,rel)
+    if is_root:b=b.replace('<!-- portal-profile -->',PROFILE,1)
     full=index_title if is_index else title+' - '+site_title; og_title=index_title if is_index else title; description=article_description(src,rel,b,full,is_index)
     logo='<h1 class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></h1>' if is_index else '<div class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></div>'; h1='' if is_index else f'<h1 class="article-title">{html.escape(title)}</h1>'
     icon_rel=Path(section,'icon',stem+'.jpg') if section in ('j','b') else Path('icon',stem+'.jpg'); image_meta=''
@@ -213,16 +216,16 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     structured='' if is_404 else json_ld(canonical,index_title if is_index else title,site_title,is_index,is_root,section,description); extra_script=script if not section else ''
     adsense='' if is_404 else '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8063230043817903" crossorigin="anonymous"></script>'
     search='' if section and not is_article else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
-    amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=4"></script>'
+    amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=5"></script>'
     ad_page='' if is_404 else ('home' if is_index else 'articles')
-    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=2">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css">' if is_root else '')
+    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=3">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css">' if is_root else '')
     body_class=' class="portal-home"' if is_root else (' class="portal-article"' if is_article else '')
     masthead=f'<div class="portal-masthead"><header>{logo}{tagline}</header>{search}</div>' if is_root or is_article else f'<header>{logo}{tagline}</header>{search}'
     content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
     if is_article:
         navigation='<nav class="article-portal-nav" aria-label="記事カテゴリ"><a href="/">トップ</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電・遮断器</a><a href="/#test">試験・測定</a><a href="/#maintenance">設備管理</a><a href="/#tools">便利ツール</a></nav>'
         sidebar='<aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title"><h2 id="portal-amazon-title">Amazonおすすめ商品</h2><div class="portal-amazon-list" data-amazon-sidebar><p class="portal-amazon-status" role="status">商品を読み込み中...</p></div></aside>'
-        content=f'{navigation}<div class="article-portal-layout">{content}{sidebar}</div>'
+        content=f'{navigation}<div class="article-portal-layout">{content}<aside class="portal-sidebar">{PROFILE}{sidebar}</aside></div>'
     image_script='<script src="/assets/article-images.js?v=1"></script>' if is_article else ''
     admin_script='<script defer src="/editor/admin-mode.js?v=1"></script>' if editor_eligible(rel) else ''
     return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css">{portal_style}<title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>{adsense}{extra_script}{admin_script}{amazon_script}{image_script}</head><body{body_class}><div class="wrapper">{masthead}{content}<div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''

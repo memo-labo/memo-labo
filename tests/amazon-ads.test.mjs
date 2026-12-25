@@ -9,7 +9,7 @@ test('saved ad configuration is valid regardless of how many ads the owner regis
  assert.doesNotThrow(()=>cleanConfig(JSON.parse(readFileSync(new URL('../source/assets/amazon-ads/config.json',import.meta.url),'utf8'))));
  assert.equal(REPO_CONFIG_PATH,'source/assets/amazon-ads/config.json');
 });
-test('ad has exactly two rows: linked image and linked title, no extra description',()=>{
+test('ad has exactly two rows: linked title and linked image, no extra description',()=>{
  const previous=globalThis.document;
  class Element {
   constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={}}
@@ -22,9 +22,9 @@ test('ad has exactly two rows: linked image and linked title, no extra descripti
   const ad=cfg.ads[0],card=createAdCard(ad);
   assert.deepEqual(card.children.map(e=>e.tagName),['A','A']);
   for(const a of card.children){assert.equal(a.href,ad.url);assert.match(a.rel,/sponsored/)}
-  assert.deepEqual(card.children[0].children.map(e=>e.tagName),['IMG']);
-  assert.equal(card.children[1].textContent,'広告：'+ad.title);
-  assert.equal(card.children[1].children.length,0);
+  assert.equal(card.children[0].textContent,'広告：'+ad.title);
+  assert.equal(card.children[0].children.length,0);
+  assert.deepEqual(card.children[1].children.map(e=>e.tagName),['IMG']);
   const preview=createAdCard(ad,{preview:true});
   assert.deepEqual(preview.children.map(e=>e.tagName),['SPAN','SPAN']);
  }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous}
@@ -64,14 +64,15 @@ test('ads admin routes have strict security and no indexing; article editor CSP 
  for(const p of ['/editor/ads.js','/editor/ads.css'])assert.equal((await worker.fetch(new Request('https://memo-labo.com'+p),env)).status,200);
 });
 
-for(const group of ['home','articles'])test(group+' uses the sidebar for randomized ads, preserving the settings and affiliate disclosure',async()=>{
+for(const group of ['home','articles'])test(group+' uses randomized ads without duplicates, preserving the settings and affiliate disclosure',async()=>{
  const prev={document:globalThis.document,window:globalThis.window,location:globalThis.location,fetch:globalThis.fetch};
  class Element {
-  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.hidden=false;this.dataset={}}
+  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.hidden=false;this.dataset={};this.childNodes=this.children}
   append(...c){this.children.push(...c)}
   replaceChildren(...c){this.children=c}
   setAttribute(n,v){this.attributes[n]=v}
   addEventListener(){}
+  matches(){return false}
   closest(){return panel}
   after(el){this.afterElement=el}
  }
@@ -84,8 +85,9 @@ for(const group of ['home','articles'])test(group+' uses the sidebar for randomi
  try{
   globalThis.fetch=async()=>Response.json(cfg);
   await renderPublic();
-  assert.equal(sidebar.children.length,4);assert.equal(main.children.length,0);
-  assert.equal(new Set(sidebar.children.map(c=>c.children[1].href)).size,4);
+  assert.equal(sidebar.children.length,group==='home'?4:3);
+  assert.equal(main.children.length,group==='home'?0:1);
+  assert.equal(new Set([...sidebar.children,...main.children].map(c=>c.children[0].href)).size,4);
   assert.equal((group==='home'?main:layout).afterElement.className,'nb-ad-disclosure');
   globalThis.fetch=async()=>Response.json({...cfg,groups:{...cfg.groups,[group]:false}});
   await renderPublic();assert.equal(panel.hidden,true);

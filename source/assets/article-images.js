@@ -1,7 +1,7 @@
 // Remove only failed image elements from individual article pages.
 // Existing external links, captions and successfully loaded images are preserved.
 (() => {
- const inArticle = img => img instanceof HTMLImageElement && img.closest('.portal-article .article-portal-layout');
+ const inArticle = img => img instanceof HTMLImageElement && img.closest('.portal-article .article-portal-layout') && !img.closest('.nb-amazon-ad');
  function removeFailed(img) {
   if (!inArticle(img) || !img.isConnected) return;
   const item = img.closest('picture') || img;

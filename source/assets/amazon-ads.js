@@ -45,7 +45,7 @@ export function createAdCard(ad,{src=ad.image,preview=false}={}){
  img.addEventListener('error',()=>{imageLink.hidden=true});
  imageLink.append(img);
  const textLink=link('nb-ad-text-link');textLink.textContent='広告：'+title;
- el.append(imageLink,textLink);
+ el.append(textLink,imageLink);
  return el;
 }
 // Required affiliate disclosure is separate from the two-line ad, once per page.
@@ -68,10 +68,10 @@ export async function renderPublic(){
  try{
   const response=await fetch('/'+CONFIG_PATH,{cache:'no-cache',credentials:'omit'});if(!response.ok){hideSidebar();return;}
   const config=cleanConfig(await response.json());
-  if(sidebar){
+  if(sidebar&&group==='home'){
    const selected=selectAds(config,group,4);
    if(!selected.length){hideSidebar();return;}
-   const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=2';document.head.append(css);
+   const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=3';document.head.append(css);
    sidebar.replaceChildren(...selected.map(ad=>createAdCard(ad)));
    appendDisclosure();
    return;
@@ -81,8 +81,13 @@ export async function renderPublic(){
   const textLength=Array.from(body.childNodes).filter(e=>e!==related&&!(e.nodeType===1&&e.matches('script,style,.related-pages,.related-links,.article-title,h1'))).reduce((n,e)=>n+(e.textContent||'').replace(/\s/g,'').length,0);
   const weight=textLength+Array.from(body.children).filter(e=>e.matches('img,figure,table,iframe')).length*350;
   const limit=Math.min(weight<800?1:weight<2200?2:weight<4500?3:4,Math.max(1,headings.length+1));
-  const ads=selectAds(config,group,limit);if(!ads.length)return;
-  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=2';document.head.append(css);
+  // Choose once for the whole page, then split between article and sidebar without duplicates.
+  const selected=selectAds(config,group,sidebar?config.maxPerPage:limit);
+  if(!selected.length){hideSidebar();return;}
+  const inlineCount=sidebar?Math.min(limit,Math.max(1,selected.length-1)):selected.length;
+  const ads=selected.slice(0,inlineCount),sidebarAds=selected.slice(inlineCount);
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=3';document.head.append(css);
+  if(sidebar){if(sidebarAds.length)sidebar.replaceChildren(...sidebarAds.map(ad=>createAdCard(ad)));else hideSidebar()}
   const anchors=ads.slice(0,-1).map((_,i)=>headings[Math.min(headings.length-1,Math.floor(headings.length*(i+1)/ads.length))]);
   ads.forEach((ad,i)=>{const card=createAdCard(ad);const anchor=anchors[i]||related;if(anchor)body.insertBefore(card,anchor);else body.append(card)});
   appendDisclosure();

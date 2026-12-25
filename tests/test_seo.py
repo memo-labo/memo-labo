@@ -65,6 +65,14 @@ class StaticSEO(unittest.TestCase):
         for page in ('ocr.html', 'number.html', 'index.html'):
             self.assertNotIn('Amazonのアソシエイトとして', (self.out / page).read_text())
 
+    def test_profile_is_in_sidebar_on_home_and_articles(self):
+        for name in ('index.html', 'ocr.html', 'number.html'):
+            text = (self.out / name).read_text()
+            self.assertEqual(text.count('id="portal-profile-title"'), 1, name)
+            self.assertIn('関東の保安法人に勤務する一般男性。保護継電器のリレー試験や年次点検での応援業務を通じて気づいたことをメモしています。', text)
+            self.assertIn('class="portal-sidebar"', text)
+        self.assertNotIn('id="portal-profile-title"', (self.out / '404.html').read_text())
+
     def test_adsense_is_loaded_on_content_pages(self):
         marker = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8063230043817903'
         for name in ('index.html', 'ocr.html', 'number.html'):

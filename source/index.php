@@ -18,21 +18,21 @@ eof;
 
 <div class="portal-layout">
   <nav class="portal-navigation portal-panel" aria-label="記事カテゴリ">
-    <h2>カテゴリ</h2>
+    <h2>カテゴリーから探す</h2>
     <ul>
-      <li><a href="#protection">保護継電器・保護協調</a></li>
-      <li><a href="#switchgear">高圧受電・遮断器</a></li>
-      <li><a href="#transformer">変圧器・高圧機器</a></li>
-      <li><a href="#cable-ground">ケーブル・接地・絶縁</a></li>
-      <li><a href="#test">試験・測定・点検</a></li>
-      <li><a href="#power">非常電源・発電設備</a></li>
-      <li><a href="#control">制御・シーケンス</a></li>
-      <li><a href="#rules-trouble">法規・理論・事故</a></li>
-      <li><a href="#maintenance">設備管理・環境</a></li>
-      <li><a href="#tools">便利ツール・その他</a></li>
-      <li><a href="#site-operation">サイト運営・AI化</a></li>
-      <li><a href="#electrical-work">電気工事士・施工管理</a></li>
-      <li><a href="#building-maintenance">ビルメン・設備管理</a></li>
+      <li><a href="#protection"><span class="portal-category-icon" aria-hidden="true">🛡️</span><span>保護継電器・保護協調</span></a></li>
+      <li><a href="#switchgear"><span class="portal-category-icon" aria-hidden="true">⚡</span><span>高圧受電・遮断器</span></a></li>
+      <li><a href="#transformer"><span class="portal-category-icon" aria-hidden="true">🔌</span><span>変圧器・高圧機器</span></a></li>
+      <li><a href="#cable-ground"><span class="portal-category-icon" aria-hidden="true">🔧</span><span>ケーブル・接地・絶縁</span></a></li>
+      <li><a href="#test"><span class="portal-category-icon" aria-hidden="true">📏</span><span>試験・測定・点検</span></a></li>
+      <li><a href="#power"><span class="portal-category-icon" aria-hidden="true">🔋</span><span>非常電源・発電設備</span></a></li>
+      <li><a href="#control"><span class="portal-category-icon" aria-hidden="true">🔀</span><span>制御・シーケンス</span></a></li>
+      <li><a href="#rules-trouble"><span class="portal-category-icon" aria-hidden="true">📚</span><span>法規・理論・事故</span></a></li>
+      <li><a href="#maintenance"><span class="portal-category-icon" aria-hidden="true">🏢</span><span>設備管理・環境</span></a></li>
+      <li><a href="#tools"><span class="portal-category-icon" aria-hidden="true">🧮</span><span>便利ツール・その他</span></a></li>
+      <li><a href="#site-operation"><span class="portal-category-icon" aria-hidden="true">💻</span><span>サイト運営・AI化</span></a></li>
+      <li><a href="#electrical-work"><span class="portal-category-icon" aria-hidden="true">🛠️</span><span>電気工事士・施工管理</span></a></li>
+      <li><a href="#building-maintenance"><span class="portal-category-icon" aria-hidden="true">🏙️</span><span>ビルメン・設備管理</span></a></li>
     </ul>
   </nav>
   <section class="popular-pages" aria-labelledby="popular-heading">
@@ -42,11 +42,14 @@ eof;
   <p id="popular-status" role="status" aria-live="polite">ランキングを読み込み中...</p>
   <noscript>ランキングの表示にはJavaScriptが必要です。</noscript>
 </section>
-  <aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title">
+  <aside class="portal-sidebar">
+    <!-- portal-profile -->
+    <section class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title">
     <h2 id="portal-amazon-title">Amazonおすすめ商品</h2>
     <div class="portal-amazon-list" data-amazon-sidebar>
       <p class="portal-amazon-status" role="status">商品を読み込み中...</p>
     </div>
+    </section>
   </aside>
   <div class="portal-articles">
     <section class="portal-category portal-panel" aria-labelledby="protection">
