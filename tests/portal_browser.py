@@ -47,9 +47,13 @@ with tempfile.TemporaryDirectory() as tmp:
             rank=page.locator(".popular-pages").bounding_box()
             ads=page.locator(".portal-amazon").bounding_box()
             articles=page.locator(".portal-articles").bounding_box()
-            if width>900: assert nav["x"] < rank["x"] < ads["x"]
-            elif width>620: assert nav["y"] < rank["y"] and rank["x"] < ads["x"]
-            else: assert nav["y"] < rank["y"] < ads["y"] < articles["y"]
+            profile=page.locator(".portal-profile").bounding_box()
+            assert page.locator(".portal-navigation li").count()==13
+            if width>900:
+                assert nav["y"] < rank["y"] and rank["x"] < profile["x"]
+            else:
+                assert nav["y"] < rank["y"] < articles["y"] < profile["y"]
+            assert profile["y"] < ads["y"]
             assert page.locator('#protection').count()==1
             assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
             page.goto(origin + "/ctd.html")
@@ -62,8 +66,15 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator('a[href="https://example.org/"]').count()==0
             assert page.locator('#caption').inner_text()=="画像の説明"
             assert page.locator(".article-portal-nav a[href='/#protection']").count()==1
-            assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
-            assert page.locator("main .nb-amazon-ad").count()==0
+            assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==3
+            assert page.locator("main .nb-amazon-ad").count()==1
+            assert page.locator(".portal-profile").is_visible()
+            links=page.locator(".nb-amazon-ad .nb-ad-text-link").evaluate_all("els => els.map(a => a.href)")
+            assert len(set(links))==4
+            for card in page.locator(".nb-amazon-ad").all():
+                assert card.locator(":scope > a").count()==2
+                assert card.locator(":scope > a").first.get_attribute("class")=="nb-ad-text-link"
+                assert card.locator(":scope > a").first.get_attribute("href")==card.locator(":scope > a").last.get_attribute("href")
             assert page.locator(".nb-ad-disclosure").count()==1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             content=page.locator(".article-portal-layout > main").bounding_box()
@@ -79,10 +90,13 @@ with tempfile.TemporaryDirectory() as tmp:
         page.route("**/api/popular-pages",lambda r:r.fulfill(json={"items":[],"updatedAt":"2026-12-25T04:00:00Z"}))
         page.goto(origin+"/");page.locator(".portal-amazon").wait_for(state="hidden")
         assert page.locator(".portal-navigation").is_visible()
+        assert page.locator(".portal-profile").is_visible()
         config["groups"]["articles"]=False
         page.goto(origin+"/ctd.html")
         page.locator(".portal-amazon").wait_for(state="hidden")
         assert page.locator("main h1.article-title").is_visible()
+        assert page.locator(".portal-profile").is_visible()
+        assert page.locator("main .nb-amazon-ad").count()==0
         assert page.locator(".nb-ad-disclosure").count()==0
         browser.close()
     server.shutdown()
