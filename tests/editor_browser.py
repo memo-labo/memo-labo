@@ -12,7 +12,7 @@ root=Path(tmp.name)
 (root/'source'/'images').mkdir()
 Image.new('RGB',(400,240),(220,230,240)).save(root/'source'/'images'/'existing.png')
 (root/'source'/'data.csv').write_text('x,qb_clean,清掃,清掃メモ\n',encoding='utf-8')
-(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><p>テスト記事です。</p><img src="/images/existing.png" alt="既存画像">\n<?php include("footer.php"); ?>\n',encoding='utf-8')
+(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><iframe sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" src="//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22"></iframe><p>テスト記事です。</p><img src="/images/existing.png" alt="既存画像">\n<?php include("footer.php"); ?>\n',encoding='utf-8')
 build_static.main(root/'source',root/'dist')
 CSP="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'"
 class Handler(SimpleHTTPRequestHandler):
@@ -68,6 +68,7 @@ with sync_playwright() as p:
  page.get_by_text('編集できます。',exact=True).wait_for(timeout=10000)
  frame=page.frame_locator('#visual')
  assert frame.locator('body').get_attribute('contenteditable')=='true'
+ assert frame.locator('iframe').get_attribute('src')=='//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&t=test-22'
  print('Frame loaded',frame.locator('body').inner_text()[:90])
  # Existing images can be selected and resized without replacing the image file.
  frame.locator('img[alt="既存画像"]').click()
@@ -100,6 +101,11 @@ with sync_playwright() as p:
  assert abs(frame.locator('img[data-editor-asset]').evaluate('el=>el.getBoundingClientRect().width')-360)<2
  page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
  assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
+ valid_html=page.locator('#html').input_value()
+ page.locator('#html').fill(valid_html+'<iframe src="https://rcm-fe.amazon-adsystem.com.example.org/e/cm"></iframe>')
+ page.locator('#visual-btn').click()
+ expect(page.locator('#status')).to_contain_text('本文編集対象外')
+ page.locator('#html').fill(valid_html)
  page.locator('#visual-btn').click();page.locator('#visual').wait_for(state='visible')
  assert frame.locator('img[data-editor-asset]').count()==1
  page.locator('#auth-toggle').click();page.locator('#token').fill('github_pat_TEST_ONLY_MOCK');page.locator('#remember-token').check();page.locator('#connect').click()
@@ -119,6 +125,7 @@ with sync_playwright() as p:
  assert entries['source/qb_clean.php']['content'].rstrip().endswith('<?php include("footer.php"); ?>')
  assert len([k for k in entries if re.fullmatch(r'source/images/editor/[0-9a-f]{64}\.webp',k)])==1
  assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'data-editor-selected' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
+ assert '//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22' in entries['source/qb_clean.php']['content']
  assert 'width: 360px !important' in entries['source/qb_clean.php']['content'] and 'width: 280px !important' in entries['source/qb_clean.php']['content']
  blob=next(data for method,u,data in requests if u=='/git/blobs')
  binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
