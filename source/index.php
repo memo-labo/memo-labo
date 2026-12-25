@@ -37,7 +37,7 @@ eof;
   </nav>
   <section class="popular-pages" aria-labelledby="popular-heading">
   <h2 id="popular-heading">リアルタイム人気ページランキング</h2>
-  <p class="popular-description">直近30分の閲覧数 TOP10（1分ごとに更新）</p>
+  <p class="popular-description">直近24時間の閲覧数 TOP10（1分ごとに更新）</p>
   <ol id="popular-list" class="popular-list" hidden></ol>
   <p id="popular-status" role="status" aria-live="polite">ランキングを読み込み中...</p>
   <noscript>ランキングの表示にはJavaScriptが必要です。</noscript>

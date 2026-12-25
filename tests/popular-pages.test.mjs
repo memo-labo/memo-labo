@@ -9,11 +9,16 @@ function db() {
   return {exec(q,...args) { const statement = conn.prepare(q); return /^SELECT/i.test(q) ? statement.all(...args) : statement.run(...args); }};
 }
 test('rolling ranking aggregates counts, breaks ties, expires previous buckets',()=>{
-  const s=new PopularPageStore(db()), now=100*60000;
-  s.record('/ctd.php',now); s.record('/ctd.php',now-60000); s.record('/ocr.php',now);
-  s.record('/old.php',now-30*60000); assert.equal(s.record('/404.php',now),false);
-  assert.deepEqual(s.top(now).map(x=>[x.path,x.views]),[['/ctd.php',2],['/ocr.php',1]]);
-  assert.deepEqual(s.top(now+30*60000),[]);
+  const s=new PopularPageStore(db()), now=2000*60000;
+  s.record('/old.php',now-1440*60000);
+  s.record('/edge.php',now-1439*60000);
+  s.record('/ctd.php',now-60*60000);
+  s.record('/ctd.php',now-60000);
+  s.record('/ctd.php',now); s.record('/ocr.php',now);
+  assert.equal(s.record('/404.php',now),false);
+  assert.deepEqual(s.top(now).map(x=>[x.path,x.views]),[['/ctd.php',3],['/edge.php',1],['/ocr.php',1]]);
+  assert.deepEqual(s.top(now+60000).map(x=>[x.path,x.views]),[['/ctd.php',3],['/ocr.php',1]]);
+  assert.deepEqual(s.top(now+1440*60000),[]);
 });
 const html = new Response('<html>', {headers:{'content-type':'text/html'}});
 const navigation = (path,headers={},method='GET') => new Request('https://memo-labo.com'+path,{method,headers:{'sec-fetch-dest':'document','user-agent':'Mozilla/5.0',...headers}});
@@ -28,7 +33,7 @@ test('public endpoint returns ten real rows and titles, not arbitrary paths',asy
   const env={POPULAR_PAGES:{getByName:()=>({fetch:async()=>Response.json({items:rows,updatedAt:'2026-12-25T00:00:00Z'})})},ASSETS:{fetch:async()=>Response.json(Object.fromEntries(rows.slice(1).map(x=>[x.path,'Title '+x.path])))}};
   const result=await worker.fetch(new Request('https://memo-labo.com/api/popular-pages'),env);
   assert.equal(result.status,200); const data=await result.json();
-  assert.equal(data.items.length,10); assert.equal(data.items[0].path,'/article0.php');
+  assert.equal(data.windowMinutes,1440); assert.equal(data.items.length,10); assert.equal(data.items[0].path,'/article0.php');
   assert.equal(data.items[0].title,'Title /article0.php');
   assert.equal((await worker.fetch(new Request('https://memo-labo.com/api/popular-pages',{method:'POST'}),env)).status,405);
   assert.equal((await worker.fetch(new Request('https://memo-labo.com/api/popular-pages'),{})).status,503);

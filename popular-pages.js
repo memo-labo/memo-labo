@@ -1,4 +1,4 @@
-const WINDOW_MINUTES = 30;
+const WINDOW_MINUTES = 24 * 60;
 const ARTICLE_PATH = /^\/[A-Za-z0-9_-]+\.php$/;
 const NON_ARTICLES = new Set(["/404.php", "/index.php", "/search.php", "/config.php", "/header.php", "/footer.php"]);
 

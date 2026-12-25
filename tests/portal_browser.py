@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for width in (1440, 800, 390):
             page = browser.new_page(viewport={"width":width,"height":900})
             page.route("https://**/*", lambda r:r.abort())
-            page.route("**/api/popular-pages", lambda r:r.fulfill(json={"items":items,"updatedAt":"2026-12-25T04:00:00Z"}))
+            page.route("**/api/popular-pages", lambda r:r.fulfill(json={"windowMinutes":1440,"items":items,"updatedAt":"2026-12-25T04:00:00Z"}))
             page.route("**/assets/amazon-ads/config.json", lambda r:r.fulfill(json=config))
             page.route("**/images/hon1.jpg",lambda r:r.fulfill(content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#e0eaf3"/></svg>'))
             page.route("**/images/202110*.png", lambda r:r.fulfill(content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="88" height="72"><rect width="88" height="72"/></svg>'))
@@ -47,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
             page.locator("#popular-list li").first.wait_for()
             assert page.locator("#popular-list li").count()==2
+            assert "直近24時間" in page.locator(".popular-description").inner_text()
             assert page.locator("main > .nb-amazon-ad").count()==0
             assert page.locator(".nb-ad-disclosure").count()==1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -102,7 +103,7 @@ with tempfile.TemporaryDirectory() as tmp:
         page=browser.new_page(viewport={"width":1440,"height":900})
         page.route("https://**/*",lambda r:r.abort())
         page.route("**/assets/amazon-ads/config.json",lambda r:r.fulfill(json=config))
-        page.route("**/api/popular-pages",lambda r:r.fulfill(json={"items":[],"updatedAt":"2026-12-25T04:00:00Z"}))
+        page.route("**/api/popular-pages",lambda r:r.fulfill(json={"windowMinutes":1440,"items":[],"updatedAt":"2026-12-25T04:00:00Z"}))
         page.goto(origin+"/");page.locator(".portal-amazon").wait_for(state="hidden")
         assert page.locator(".portal-navigation").is_visible()
         assert page.locator(".portal-profile").is_visible()
