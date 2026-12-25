@@ -49,6 +49,8 @@ with tempfile.TemporaryDirectory() as tmp:
             articles=page.locator(".portal-articles").bounding_box()
             profile=page.locator(".portal-profile").bounding_box()
             assert page.locator(".portal-navigation li").count()==13
+            assert page.locator('section[aria-label="関連サイト"]').count()==0
+            assert page.get_by_role("heading", name="リンク", exact=True).count()==0
             if width>900:
                 assert nav["x"] + nav["width"] <= rank["x"] and rank["x"] + rank["width"] <= profile["x"]
                 assert nav["y"] == rank["y"] == profile["y"]

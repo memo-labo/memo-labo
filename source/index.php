@@ -228,9 +228,6 @@ eof;
 <h3>その他</h3>
 <?php cat_prev("b-5");?>
 </section>
-    <section class="portal-category portal-panel" aria-label="関連サイト">
-      <?php include("link.php"); ?>
-    </section>
   </div>
 </div>
 <script defer src="/assets/popular-pages.js"></script>
