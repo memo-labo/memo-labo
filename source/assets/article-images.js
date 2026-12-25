@@ -1,7 +1,7 @@
 // Remove only failed image elements from individual article pages.
 // Existing external links, captions and successfully loaded images are preserved.
 (() => {
- const inArticle = img => img instanceof HTMLImageElement && img.closest('.portal-article .article-portal-layout') && !img.closest('.nb-amazon-ad');
+ const inArticle = img => img instanceof HTMLImageElement && img.closest('.portal-article .article-portal-layout > main') && !img.closest('.nb-amazon-ad');
  function removeFailed(img) {
   if (!inArticle(img) || !img.isConnected) return;
   const item = img.closest('picture') || img;
@@ -15,7 +15,7 @@
   if (document.readyState !== 'loading') removeFailed(event.target);
  }, true);
  function removeAlreadyFailed() {
-  document.querySelectorAll('.portal-article .article-portal-layout img').forEach(img => {
+  document.querySelectorAll('.portal-article .article-portal-layout > main img').forEach(img => {
    if (img.complete && img.naturalWidth === 0 && (img.currentSrc || img.getAttribute('src'))) removeFailed(img);
   });
  }
