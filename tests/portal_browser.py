@@ -19,7 +19,14 @@ with tempfile.TemporaryDirectory() as tmp:
     (src / "images" / "working.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120"/></svg>', encoding="utf-8")
     for name in ("ctd", "ocr"):
         (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<img id="valid-image" src="/images/working.svg"><a href="/images/missing.jpg"><img src="/images/missing.jpg"></a><a href="https://example.org/"><img id="external-broken" src="https://example.org/missing.png"></a><p id="caption">画像の説明</p>\n<?php include("footer.php"); ?>', encoding="utf-8")
+    for i in range(10):
+        name = f"discovery-{i}"
+        (src/"images"/f"{name}.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#e4edf5"/></svg>',encoding="utf-8")
+        (src/f"{name}.php").write_text(f'<?php include("header.php"); ?>\n<h2>発見記事 {i}</h2><img src="/images/{name}.svg">\n<?php include("footer.php"); ?>',encoding="utf-8")
     build_static.main(src, root / "dist")
+    discovery=json.loads((root/"dist"/"article-discovery.json").read_text())
+    assert len(discovery)==12
+    assert all((root/"dist"/row["path"].lstrip("/")).with_suffix(".html").is_file() for row in discovery)
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *args): pass
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(root / "dist")))
@@ -45,6 +52,18 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator(".portal-brand-name .site-logo").bounding_box()["x"] < logo_img.bounding_box()["x"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
+            page.locator(".discovery-group:not(.copy) .discovery-card").first.wait_for()
+            assert page.locator(".discovery-group:not(.copy) .discovery-card").count()==11
+            assert all(href in {r["path"] for r in discovery} for href in page.locator(".discovery-group:not(.copy) .discovery-card").evaluate_all("els => els.map(a => a.getAttribute('href'))"))
+            page.wait_for_function("(() => {const img=document.querySelector('.discovery-group:not(.copy) .discovery-card img');return img && img.complete && img.naturalWidth>0})()")
+            if width==1440:
+                page.wait_for_function("document.querySelector('.discovery-viewport').scrollLeft > 5", timeout=10000)
+                page.locator("[data-discovery-toggle]").click()
+                x=page.locator(".discovery-viewport").evaluate("el => el.scrollLeft")
+                page.wait_for_timeout(250)
+                assert abs(page.locator(".discovery-viewport").evaluate("el => el.scrollLeft")-x)<=1
+                page.locator("[data-discovery-next]").click()
+                page.wait_for_function("(x) => document.querySelector('.discovery-viewport').scrollLeft > x+10",arg=x)
             page.locator("#popular-list li").first.wait_for()
             assert page.locator("#popular-list li").count()==2
             assert "直近24時間" in page.locator(".popular-description").inner_text()

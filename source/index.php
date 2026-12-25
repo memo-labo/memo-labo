@@ -16,6 +16,22 @@ eof;
 }
 ?>
 
+<section class="article-discovery portal-panel" aria-labelledby="discovery-heading">
+  <div class="discovery-header">
+    <h2 id="discovery-heading">画像から記事を探す</h2>
+    <div class="discovery-controls" hidden>
+      <button type="button" data-discovery-prev aria-label="前の画像">‹</button>
+      <button type="button" data-discovery-toggle aria-label="自動スクロールを停止">停止</button>
+      <button type="button" data-discovery-next aria-label="次の画像">›</button>
+    </div>
+  </div>
+  <div class="discovery-viewport" aria-label="記事画像一覧" tabindex="0">
+    <div class="discovery-track"></div>
+    <p class="discovery-status" role="status">記事画像を読み込み中...</p>
+  </div>
+  <noscript>画像から記事を探す機能にはJavaScriptが必要です。</noscript>
+</section>
+
 <div class="portal-layout">
   <nav class="portal-navigation portal-panel" aria-label="記事カテゴリ">
     <h2>カテゴリーから探す</h2>
@@ -231,5 +247,6 @@ eof;
   </div>
 </div>
 <script defer src="/assets/popular-pages.js"></script>
+<script type="module" src="/assets/article-discovery.mjs?v=1"></script>
 
 <?php include("footer.php"); ?>

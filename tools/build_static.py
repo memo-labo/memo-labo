@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv, html, json, re, shutil, sys, hashlib
 from image_links import strip_missing_images
+from article_discovery import discovery_record
 
 SITE='https://memo-labo.com'; GA='G-R90T9GG6PR'
 EXCLUDE={'header.php','header2.php','footer.php','functions.php','script.php','search.php','random.php','sitemap.php','count.php','link.php'}
@@ -218,7 +219,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     search='' if section and not is_article else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
     amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=5"></script>'
     ad_page='' if is_404 else ('home' if is_index else 'articles')
-    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=5">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css">' if is_root else '')
+    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=5">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css"><link rel="stylesheet" href="/assets/article-discovery.css?v=1">' if is_root else '')
     body_class=' class="portal-home"' if is_root else (' class="portal-article"' if is_article else '')
     masthead=f'<div class="portal-masthead"><header><div class="portal-brand-name">{logo}{tagline}</div><span class="portal-brand-illustration" aria-hidden="true"><img alt="" width="88" height="72" hidden></span></header>{search}</div><nav class="portal-global-nav" aria-label="サイトナビゲーション"><a href="/">ホーム</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電設備</a><a href="/#test">試験・測定</a><a href="/#popular-heading">人気記事</a><a href="/#tools">便利ツール</a></nav>' if is_root or is_article else f'<header>{logo}{tagline}</header>{search}'
     content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
@@ -253,7 +254,7 @@ def main(src,out):
     for p in src.rglob('*'):
         if not p.is_file() or '.DAV' in p.parts or p.suffix.lower()=='.php' or p.relative_to(src)==Path(EDITOR_META):continue
         q=out/p.relative_to(src);q.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,q)
-    built=[]; skipped=[]; editor_records=[]
+    built=[]; skipped=[]; editor_records=[]; discovery_records=[]
     for p in src.rglob('*.php'):
         if '.DAV' in p.parts or p.name in EXCLUDE:continue
         rel=p.relative_to(src); rs=rows_for(src,rel); stem=p.stem; title=page_title(src,rel,rs); b=body(read_text(p),rs,title,src,rel)
@@ -269,9 +270,13 @@ def main(src,out):
                 if '<?' in b:b=None
         if b is None:skipped.append(str(rel));continue
         q=(out/rel).with_suffix('.html');q.parent.mkdir(parents=True,exist_ok=True);q.write_text(render(rel,stem,b,rs,script,src,p.name=='index.php'),encoding='utf-8');built.append(str(rel))
-        if editor_eligible(rel):editor_records.append(editor_record(src,rel,rs,b))
+        if editor_eligible(rel):
+            editor_records.append(editor_record(src,rel,rs,b))
+            record=discovery_record(out,rel,title,b)
+            if record:discovery_records.append(record)
     make_search(out,src); make_seo_files(out,built); make_editor(out,editor_records)
     popular_titles={item['path']:item['title'] for item,_ in editor_records}
+    (out/'article-discovery.json').write_text(json.dumps(sorted(discovery_records,key=lambda row:row['path']),ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     (out/'popular-index.json').write_text(json.dumps(popular_titles,ensure_ascii=False),encoding='utf-8')
     (out/'BUILD_REPORT.txt').write_text(f'built={len(built)}\nskipped_dynamic={len(skipped)}\n\nSKIPPED\n'+'\n'.join(skipped),encoding='utf-8'); print('built',len(built),'skipped',len(skipped))
 if __name__=='__main__':
