@@ -48,6 +48,12 @@ with tempfile.TemporaryDirectory() as tmp:
             logo_img.wait_for()
             assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png","/images/cri.png","/images/cri2.png","/images/hello.png","/images/hello2.png","/images/suya.png","/images/jyosi1.png","/images/jyosi2.png","/material/metabo.png","/material/metabo1.png","/material/metabo2.png","/images/osouji.png","/images/jyosei1.png","/material/keibi.png","/material/nogineko.png","/material/taiko.png","/images/20211011-2.png","/images/20211012-1.png","/images/20211009-5.png","/material/d3.gif","/material/nandemo1.gif","/material/clamp.png","/material/pas.png","/material/kendenki.svg"]
             assert logo_img.evaluate("img => img.complete && img.naturalWidth > 0")
+            profile_img=page.locator(".portal-profile-illustration img")
+            profile_img.wait_for()
+            assert profile_img.evaluate("img => img.complete && img.naturalWidth > 0")
+            assert logo_img.get_attribute("src")!=profile_img.get_attribute("src")
+            assert page.locator("a.portal-brand-illustration").get_attribute("href")=="/sozai.php"
+            assert page.locator("a.portal-profile-illustration").get_attribute("href")=="/sozai.php"
             assert logo_img.bounding_box()["width"] <= 88
             assert page.locator(".portal-brand-name .site-logo").bounding_box()["x"] < logo_img.bounding_box()["x"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
@@ -104,6 +110,9 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==3
             assert page.locator("main .nb-amazon-ad").count()==1
             assert page.locator(".portal-profile").is_visible()
+            page.locator(".portal-profile-illustration img").wait_for()
+            assert page.locator("a.portal-profile-illustration").get_attribute("href")=="/sozai.php"
+            assert page.locator("a.portal-brand-illustration").get_attribute("href")=="/sozai.php"
             links=page.locator(".nb-amazon-ad .nb-ad-text-link").evaluate_all("els => els.map(a => a.href)")
             assert len(set(links))==4
             for card in page.locator(".nb-amazon-ad").all():

@@ -1,7 +1,7 @@
-// Selected complete illustrations and GIFs from /sozai.php; load just one per page.
+// Selected complete illustrations and GIFs from /sozai.php; load one for each visible illustration slot.
 (() => {
-  const img = document.querySelector('.portal-brand-illustration img');
-  if (!img) return;
+  const images = document.querySelectorAll('.portal-brand-illustration img, .portal-profile-illustration img');
+  if (!images.length) return;
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const candidates = [
     "/images/20211010-5.png",
@@ -33,12 +33,20 @@
     "/material/pas.png",
     "/material/kendenki.svg"
   ].filter(src => !reduceMotion || !src.endsWith('.gif'));
-  const showNext = () => {
-    if (!candidates.length) { img.hidden = true; return; }
-    const index = Math.floor(Math.random() * candidates.length);
-    img.src = candidates.splice(index, 1)[0];
-  };
-  img.addEventListener('load', () => { img.hidden = false; });
-  img.addEventListener('error', () => { img.hidden = true; showNext(); });
-  showNext();
+  const assigned = new Set();
+  for (const img of images) {
+    const remaining = candidates.slice();
+    const showNext = () => {
+      if (!remaining.length) { img.hidden = true; return; }
+      const unused = remaining.filter(src => !assigned.has(src));
+      const pool = unused.length ? unused : remaining;
+      const src = pool[Math.floor(Math.random() * pool.length)];
+      remaining.splice(remaining.indexOf(src), 1);
+      assigned.add(src);
+      img.src = src;
+    };
+    img.addEventListener('load', () => { img.hidden = false; });
+    img.addEventListener('error', () => { img.hidden = true; showNext(); });
+    showNext();
+  }
 })();
