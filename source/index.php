@@ -247,6 +247,6 @@ eof;
   </div>
 </div>
 <script defer src="/assets/popular-pages.js"></script>
-<script type="module" src="/assets/article-discovery.mjs?v=1"></script>
+<script type="module" src="/assets/article-discovery.mjs?v=2"></script>
 
 <?php include("footer.php"); ?>

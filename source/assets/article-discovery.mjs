@@ -22,7 +22,7 @@ export async function initDiscovery(section) {
   const controls=section.querySelector('.discovery-controls');
   const toggle=section.querySelector('[data-discovery-toggle]');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused=reduced.matches, hovered=false, touching=false, focus=false, inView=true;
+  let paused=reduced.matches, touching=false, focus=false, inView=true;
   let lastTime=0, carry=0, manualUntil=0, loopWidth=0, group, copy;
   const syncToggle=()=>{
     toggle.textContent=paused?'再生':'停止';
@@ -64,12 +64,11 @@ export async function initDiscovery(section) {
     measure();syncToggle();
     new ResizeObserver(measure).observe(viewport);
     if('IntersectionObserver' in window) new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;},{threshold:0}).observe(viewport);
-    const manual=()=>{manualUntil=performance.now()+2500;carry=0;};
-    viewport.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hovered=true;});
-    viewport.addEventListener('pointerleave',()=>{hovered=false;touching=false;});
+    const manual=()=>{manualUntil=performance.now()+600;carry=0;};
+    viewport.addEventListener('pointerleave',()=>{touching=false;});
     viewport.addEventListener('pointerdown',()=>{touching=true;manual();});
-    window.addEventListener('pointerup',()=>{touching=false;manual();});
-    window.addEventListener('pointercancel',()=>{touching=false;manual();});
+    window.addEventListener('pointerup',()=>{if(touching){touching=false;manual();}});
+    window.addEventListener('pointercancel',()=>{if(touching){touching=false;manual();}});
     viewport.addEventListener('wheel',manual,{passive:true});
     viewport.addEventListener('focusin',()=>{focus=true;});
     viewport.addEventListener('focusout',e=>{focus=viewport.contains(e.relatedTarget);});
@@ -87,8 +86,8 @@ export async function initDiscovery(section) {
     section.querySelector('[data-discovery-next]').addEventListener('click',()=>step(1));
     function tick(now) {
       const delta=Math.min(now-(lastTime||now),50);lastTime=now;
-      if(!paused&&!hovered&&!touching&&!focus&&inView&&!document.hidden&&loopWidth&&now>=manualUntil) {
-        carry+=delta*0.022; // 22 pixels per second; intentionally gentle.
+      if(!paused&&!touching&&!focus&&inView&&!document.hidden&&loopWidth&&now>=manualUntil) {
+        carry+=delta*0.032; // 32 pixels per second; continuous even on hover.
         if(carry>=1) {
           const distance=Math.floor(carry);carry-=distance;
           viewport.scrollLeft=(viewport.scrollLeft+distance)%loopWidth;

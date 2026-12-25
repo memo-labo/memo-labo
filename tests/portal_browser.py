@@ -58,6 +58,9 @@ with tempfile.TemporaryDirectory() as tmp:
             page.wait_for_function("(() => {const img=document.querySelector('.discovery-group:not(.copy) .discovery-card img');return img && img.complete && img.naturalWidth>0})()")
             if width==1440:
                 page.wait_for_function("document.querySelector('.discovery-viewport').scrollLeft > 5", timeout=10000)
+                page.locator(".discovery-viewport").hover()
+                hover_x=page.locator(".discovery-viewport").evaluate("el => el.scrollLeft")
+                page.wait_for_function("(x) => document.querySelector(\'.discovery-viewport\').scrollLeft > x+10",arg=hover_x,timeout=5000)
                 page.locator("[data-discovery-toggle]").click()
                 x=page.locator(".discovery-viewport").evaluate("el => el.scrollLeft")
                 page.wait_for_timeout(250)
