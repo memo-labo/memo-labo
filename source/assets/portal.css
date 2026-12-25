@@ -160,3 +160,11 @@ body.portal-article{width:100%;max-width:none;margin:0;padding:0 24px;background
  .portal-home .portal-category{padding:0 12px 12px}
  .portal-home .portal-category h2{margin-left:-12px;margin-right:-12px;padding:11px 12px;font-size:18px}
 }
+
+/* Decorative rotating illustration beside the site name; reserved space prevents layout shift. */
+:is(.portal-home,.portal-article) .portal-masthead header{display:flex;align-items:center;gap:12px;max-width:100%}
+.portal-brand-name{min-width:0}
+.portal-brand-illustration{display:block;flex:0 0 88px;width:88px;height:72px;overflow:hidden}
+.portal-brand-illustration img{display:block;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;margin:0!important}
+.portal-brand-illustration img[hidden]{display:none!important}
+@media(max-width:620px){:is(.portal-home,.portal-article) .portal-masthead header{gap:8px}.portal-brand-illustration{flex-basis:66px;width:66px;height:60px}}

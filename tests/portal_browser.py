@@ -35,7 +35,14 @@ with tempfile.TemporaryDirectory() as tmp:
             page.route("**/api/popular-pages", lambda r:r.fulfill(json={"items":items,"updatedAt":"2026-12-25T04:00:00Z"}))
             page.route("**/assets/amazon-ads/config.json", lambda r:r.fulfill(json=config))
             page.route("**/images/hon1.jpg",lambda r:r.fulfill(content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#e0eaf3"/></svg>'))
+            page.route("**/images/202110*.png", lambda r:r.fulfill(content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="88" height="72"><rect width="88" height="72"/></svg>'))
             page.goto(origin + "/")
+            logo_img=page.locator(".portal-brand-illustration img")
+            logo_img.wait_for()
+            assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211010-3.png","/images/20211010-4.png","/images/20211010-7.png","/images/20211011-1.png"]
+            assert logo_img.evaluate("img => img.complete && img.naturalWidth > 0")
+            assert logo_img.bounding_box()["width"] <= 88
+            assert page.locator(".portal-brand-name .site-logo").bounding_box()["x"] < logo_img.bounding_box()["x"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
             page.locator("#popular-list li").first.wait_for()
@@ -60,6 +67,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator('#protection').count()==1
             assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
             page.goto(origin + "/ctd.html")
+            page.locator(".portal-brand-illustration img").wait_for()
+            assert page.locator(".portal-brand-illustration img").get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211010-3.png","/images/20211010-4.png","/images/20211010-7.png","/images/20211011-1.png"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator("main h1.article-title").is_visible()
             assert page.locator("main h2").first.inner_text()=="テスト記事"
