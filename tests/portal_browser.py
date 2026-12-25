@@ -50,7 +50,20 @@ with tempfile.TemporaryDirectory() as tmp:
             else: assert nav["y"] < rank["y"] < ads["y"] < articles["y"]
             assert page.locator('#protection').count()==1
             assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
-            print(f"Portal verified at {width}px")
+            page.goto(origin + "/ctd.html")
+            page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
+            assert page.locator("main h1.article-title").is_visible()
+            assert page.locator("main h2").first.inner_text()=="テスト記事"
+            assert page.locator(".article-portal-nav a[href='/#protection']").count()==1
+            assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
+            assert page.locator("main .nb-amazon-ad").count()==0
+            assert page.locator(".nb-ad-disclosure").count()==1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            content=page.locator(".article-portal-layout > main").bounding_box()
+            ads=page.locator(".portal-amazon").bounding_box()
+            if width>900: assert content["x"]+content["width"] <= ads["x"]
+            else: assert content["y"]+content["height"] <= ads["y"]
+            print(f"Home and article portals verified at {width}px")
             page.close()
         config["groups"]["home"]=False
         page=browser.new_page(viewport={"width":1440,"height":900})
@@ -59,5 +72,10 @@ with tempfile.TemporaryDirectory() as tmp:
         page.route("**/api/popular-pages",lambda r:r.fulfill(json={"items":[],"updatedAt":"2026-12-25T04:00:00Z"}))
         page.goto(origin+"/");page.locator(".portal-amazon").wait_for(state="hidden")
         assert page.locator(".portal-navigation").is_visible()
+        config["groups"]["articles"]=False
+        page.goto(origin+"/ctd.html")
+        page.locator(".portal-amazon").wait_for(state="hidden")
+        assert page.locator("main h1.article-title").is_visible()
+        assert page.locator(".nb-ad-disclosure").count()==0
         browser.close()
     server.shutdown()

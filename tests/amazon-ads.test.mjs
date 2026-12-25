@@ -64,7 +64,7 @@ test('ads admin routes have strict security and no indexing; article editor CSP 
  for(const p of ['/editor/ads.js','/editor/ads.css'])assert.equal((await worker.fetch(new Request('https://memo-labo.com'+p),env)).status,200);
 });
 
-test('home uses the sidebar for randomized ads, preserving the settings and affiliate disclosure',async()=>{
+for(const group of ['home','articles'])test(group+' uses the sidebar for randomized ads, preserving the settings and affiliate disclosure',async()=>{
  const prev={document:globalThis.document,window:globalThis.window,location:globalThis.location,fetch:globalThis.fetch};
  class Element {
   constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.hidden=false;this.dataset={}}
@@ -75,19 +75,19 @@ test('home uses the sidebar for randomized ads, preserving the settings and affi
   closest(){return panel}
   after(el){this.afterElement=el}
  }
- const panel=new Element('aside'), sidebar=new Element('div'), main=new Element('main'), head=new Element('head');
- main.dataset.amazonAdPage='home';
+ const panel=new Element('aside'), sidebar=new Element('div'), main=new Element('main'), head=new Element('head'), layout=new Element('div');
+ main.dataset.amazonAdPage=group;
  main.querySelector=s=>s==='[data-amazon-sidebar]'?sidebar:null;
- globalThis.document={head,createElement:t=>new Element(t),querySelector:s=>s==='main[data-amazon-ad-page]'||s==='main'?main:null};
+ globalThis.document={head,createElement:t=>new Element(t),querySelector:s=>s==='main[data-amazon-ad-page]'||s==='main'?main:group==='articles'&&s==='.article-portal-layout'?layout:group==='articles'&&s==='.article-portal-layout [data-amazon-sidebar]'?sidebar:null};
  const win={};win.top=win;win.self=win;globalThis.window=win;
- globalThis.location={pathname:'/'};
+ globalThis.location={pathname:group==='home'?'/':'/ctd.php'};
  try{
   globalThis.fetch=async()=>Response.json(cfg);
   await renderPublic();
   assert.equal(sidebar.children.length,4);assert.equal(main.children.length,0);
   assert.equal(new Set(sidebar.children.map(c=>c.children[1].href)).size,4);
-  assert.equal(main.afterElement.className,'nb-ad-disclosure');
-  globalThis.fetch=async()=>Response.json({...cfg,groups:{home:false,articles:true}});
+  assert.equal((group==='home'?main:layout).afterElement.className,'nb-ad-disclosure');
+  globalThis.fetch=async()=>Response.json({...cfg,groups:{...cfg.groups,[group]:false}});
   await renderPublic();assert.equal(panel.hidden,true);
  }finally{
   for(const [key,value] of Object.entries(prev))if(value===undefined)delete globalThis[key];else globalThis[key]=value;

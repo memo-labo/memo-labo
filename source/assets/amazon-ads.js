@@ -55,14 +55,15 @@ function appendDisclosure(){
  const footer=document.querySelector('footer');
  if(footer)footer.append(p);else{
   const main=document.querySelector('main');
-  if(main)main.after(p);else document.body.append(p);
+  const layout=document.querySelector('.article-portal-layout');
+  if(layout)layout.after(p);else if(main)main.after(p);else document.body.append(p);
  }
 }
 export async function renderPublic(){
  if(window.top!==window.self||document.querySelector('.nb-amazon-ad'))return;
  const body=document.querySelector('main[data-amazon-ad-page]'),group=articleGroup(location.pathname,body?.dataset.amazonAdPage);
  if(!group||!body)return;
- const sidebar=group==='home'?body.querySelector('[data-amazon-sidebar]'):null;
+ const sidebar=group==='home'?body.querySelector('[data-amazon-sidebar]'):document.querySelector('.article-portal-layout [data-amazon-sidebar]');
  const hideSidebar=()=>{if(sidebar)sidebar.closest('.portal-amazon').hidden=true};
  try{
   const response=await fetch('/'+CONFIG_PATH,{cache:'no-cache',credentials:'omit'});if(!response.ok){hideSidebar();return;}
