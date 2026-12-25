@@ -1,12 +1,34 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "memo-labo-test",
-  "main": "worker.js",
+  "main": "worker-entry.js",
   "compatibility_date": "2026-10-20",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/*.html", "/*/", "/editor", "/editor/*"],
+    "run_worker_first": [
+      "/*.html",
+      "/*/",
+      "/editor",
+      "/editor/*",
+      "/api/popular-pages"
+    ],
     "html_handling": "none"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "POPULAR_PAGES",
+        "class_name": "PopularPages"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "popular-pages-v1",
+      "new_sqlite_classes": [
+        "PopularPages"
+      ]
+    }
+  ]
 }

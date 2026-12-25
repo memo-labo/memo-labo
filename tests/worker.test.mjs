@@ -113,7 +113,7 @@ test('direct error template returns HTTP 404 with its body', async () => {
 
 test('deployment routes HTML aliases through the canonical redirect handler', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  assert.deepEqual(config.assets.run_worker_first, ['/*.html', '/*/', '/editor', '/editor/*']);
+  assert.deepEqual(config.assets.run_worker_first, ['/*.html', '/*/', '/editor', '/editor/*', '/api/popular-pages']);
   assert.equal(config.assets.html_handling, 'none');
 });
 

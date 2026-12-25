@@ -63,3 +63,7 @@ python -m pip install playwright pillow
 python -m playwright install chromium
 python tests/editor_browser.py
 ```
+
+## リアルタイム人気ページランキング
+
+トップページに直近30分（1分単位）の記事閲覧回数の上位10件を表示します。Cloudflare Worker が成功した記事ページのブラウザナビゲーションを記録し、SQLite Durable Object にページパス・分・件数のみを保存します。IPアドレス、Cookie、ユーザー識別子や検索パラメータは保存しません。明らかなボットや先読みは除外しますが厳密なユニークユーザー数ではありません。古い集計は次のアクセス時に削除されます。データはデプロイ以降のもので、GA4の過去データは取り込みません。Workers/Durable Objects の利用枠に従い、集計失敗時も通常の記事を表示します。

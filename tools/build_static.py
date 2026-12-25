@@ -256,6 +256,8 @@ def main(src,out):
         q=(out/rel).with_suffix('.html');q.parent.mkdir(parents=True,exist_ok=True);q.write_text(render(rel,stem,b,rs,script,src,p.name=='index.php'),encoding='utf-8');built.append(str(rel))
         if editor_eligible(rel):editor_records.append(editor_record(src,rel,rs,b))
     make_search(out,src); make_seo_files(out,built); make_editor(out,editor_records)
+    popular_titles={item['path']:item['title'] for item,_ in editor_records}
+    (out/'popular-index.json').write_text(json.dumps(popular_titles,ensure_ascii=False),encoding='utf-8')
     (out/'BUILD_REPORT.txt').write_text(f'built={len(built)}\nskipped_dynamic={len(skipped)}\n\nSKIPPED\n'+'\n'.join(skipped),encoding='utf-8'); print('built',len(built),'skipped',len(skipped))
 if __name__=='__main__':
     if len(sys.argv)!=3:raise SystemExit('usage: build_static.py SOURCE_DIR OUTPUT_DIR')

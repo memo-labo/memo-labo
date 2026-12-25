@@ -1,0 +1,11 @@
+.popular-pages {margin:1.2rem 0 1.8rem;padding:1rem 1.15rem;border:1px solid #d4e2ed;border-radius:8px;background:#f8fbfe;color:#263238;}
+.popular-pages h2 {margin:0 0 .4rem;padding:0;border:0;background:none;font-size:1.25rem;color:#174b75;}
+.popular-description,#popular-status {font-size:.86rem;color:#526573;margin:.4rem 0;}
+.popular-list {list-style:none;padding:0;margin:.75rem 0;}
+.popular-list[hidden] {display:none;}
+.popular-list li {display:grid;grid-template-columns:1.65rem minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.6rem 0;border-top:1px solid #e0e9f0;line-height:1.5;}
+.popular-rank {display:grid;place-items:center;min-height:1.65rem;border-radius:4px;background:#e3edf5;color:#234b70;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums;}
+.popular-list li:nth-child(-n+3) .popular-rank {background:#1565c0;color:#fff;}
+.popular-list a {overflow-wrap:anywhere;font-size:.95rem;text-decoration:underline;text-underline-offset:2px;}
+.popular-count {font-size:.8rem;font-variant-numeric:tabular-nums;color:#526573;white-space:nowrap;}
+@media(max-width:480px){.popular-pages{padding:.8rem}.popular-list li{gap:.4rem;grid-template-columns:1.5rem minmax(0,1fr) auto;}}

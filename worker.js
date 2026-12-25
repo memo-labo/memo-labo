@@ -1,3 +1,5 @@
+import { recordPageView, servePopularPages } from "./popular-pages.js";
+
 const LEGACY_REDIRECTS = new Map([
   ["/pas_himo2.php", "/pas_himo.php"],
   ["/pas_himo2.html", "/pas_himo.php"],
@@ -127,7 +129,7 @@ async function serveEditor(request, env, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // Keep one canonical public origin for SEO.
@@ -138,6 +140,7 @@ export default {
     }
 
     const path = url.pathname;
+    if (path === "/api/popular-pages") return servePopularPages(request, env);
     if (path === "/editor" || path.startsWith("/editor/")) return serveEditor(request, env, url);
     if (path === "/b/" || path === "/b/index.php" || path === "/b/index.html") {
       url.pathname = "/";
@@ -222,7 +225,9 @@ export default {
     // Keep the visible/public .php URL, but serve the generated .html asset.
     if (/\.php$/i.test(path)) {
       url.pathname = path.replace(/\.php$/i, ".html");
-      return serveHtml(await env.ASSETS.fetch(new Request(url.toString(), request)), request);
+      const response = await serveHtml(await env.ASSETS.fetch(new Request(url.toString(), request)), request);
+      recordPageView(request, response, env, ctx);
+      return response;
     }
 
     return serveHtml(await env.ASSETS.fetch(request), request);

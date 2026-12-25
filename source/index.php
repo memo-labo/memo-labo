@@ -16,6 +16,16 @@ eof;
 }
 ?>
 
+<section class="popular-pages" aria-labelledby="popular-heading">
+  <h2 id="popular-heading">リアルタイム人気ページランキング</h2>
+  <p class="popular-description">直近30分の閲覧数 TOP10（1分ごとに更新）</p>
+  <ol id="popular-list" class="popular-list" hidden></ol>
+  <p id="popular-status" role="status" aria-live="polite">ランキングを読み込み中...</p>
+  <noscript>ランキングの表示にはJavaScriptが必要です。</noscript>
+</section>
+<link rel="stylesheet" href="/assets/popular-pages.css">
+<script defer src="/assets/popular-pages.js"></script>
+
 <h2 id="protection">保護継電器・保護協調</h2>
 <h3>OCR 過電流継電器 51</h3>
 <?php cat_prev("ocr");?>
