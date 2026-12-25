@@ -18,7 +18,7 @@ class AmazonAdsTests(unittest.TestCase):
             for name,group in [('article.html','articles'),('index.html','home')]:
                 page=(out/name).read_text()
                 self.assertIn(f'data-amazon-ad-page="{group}"',page)
-                self.assertIn('/assets/amazon-ads.js?v=2',page)
+                self.assertIn('/assets/amazon-ads.js?v=3',page)
                 self.assertNotIn('amazon-book-recommendation',page)
             self.assertNotIn('/assets/amazon-ads.js',(out/'404.html').read_text())
             self.assertNotIn('/assets/amazon-ads.js',(out/'search.html').read_text())

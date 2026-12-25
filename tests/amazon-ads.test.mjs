@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import worker from '../worker.js';
-import {createAdCard,cleanConfig,selectAds,affiliateURL,officialImage,localImage,articleGroup,REPO_CONFIG_PATH} from '../source/assets/amazon-ads.js';
+import {createAdCard,cleanConfig,selectAds,affiliateURL,officialImage,localImage,articleGroup,REPO_CONFIG_PATH,renderPublic} from '../source/assets/amazon-ads.js';
 // The saved advertisements are edited by the site owner; use a fixed fixture for behavior tests.
 const cfg=cleanConfig({version:1,enabled:true,maxPerPage:4,groups:{articles:true,home:true},ads:Array.from({length:4},(_,i)=>({id:'fixture-'+i,title:'Fixture '+i,description:'Test description',url:'https://amzn.to/test-'+i,image:'/images/hon1.jpg',enabled:true}))});
 test('saved ad configuration is valid regardless of how many ads the owner registered',()=>{
@@ -62,4 +62,34 @@ test('ads admin routes have strict security and no indexing; article editor CSP 
  const e=await worker.fetch(new Request('https://memo-labo.com/editor/'),env);
  assert.doesNotMatch(e.headers.get('content-security-policy'),/media-amazon/);
  for(const p of ['/editor/ads.js','/editor/ads.css'])assert.equal((await worker.fetch(new Request('https://memo-labo.com'+p),env)).status,200);
+});
+
+test('home uses the sidebar for randomized ads, preserving the settings and affiliate disclosure',async()=>{
+ const prev={document:globalThis.document,window:globalThis.window,location:globalThis.location,fetch:globalThis.fetch};
+ class Element {
+  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.hidden=false;this.dataset={}}
+  append(...c){this.children.push(...c)}
+  replaceChildren(...c){this.children=c}
+  setAttribute(n,v){this.attributes[n]=v}
+  addEventListener(){}
+  closest(){return panel}
+  after(el){this.afterElement=el}
+ }
+ const panel=new Element('aside'), sidebar=new Element('div'), main=new Element('main'), head=new Element('head');
+ main.dataset.amazonAdPage='home';
+ main.querySelector=s=>s==='[data-amazon-sidebar]'?sidebar:null;
+ globalThis.document={head,createElement:t=>new Element(t),querySelector:s=>s==='main[data-amazon-ad-page]'||s==='main'?main:null};
+ const win={};win.top=win;win.self=win;globalThis.window=win;
+ globalThis.location={pathname:'/'};
+ try{
+  globalThis.fetch=async()=>Response.json(cfg);
+  await renderPublic();
+  assert.equal(sidebar.children.length,4);assert.equal(main.children.length,0);
+  assert.equal(new Set(sidebar.children.map(c=>c.children[1].href)).size,4);
+  assert.equal(main.afterElement.className,'nb-ad-disclosure');
+  globalThis.fetch=async()=>Response.json({...cfg,groups:{home:false,articles:true}});
+  await renderPublic();assert.equal(panel.hidden,true);
+ }finally{
+  for(const [key,value] of Object.entries(prev))if(value===undefined)delete globalThis[key];else globalThis[key]=value;
+ }
 });

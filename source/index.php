@@ -16,16 +16,40 @@ eof;
 }
 ?>
 
-<section class="popular-pages" aria-labelledby="popular-heading">
+<div class="portal-layout">
+  <nav class="portal-navigation portal-panel" aria-label="記事カテゴリ">
+    <h2>カテゴリ</h2>
+    <ul>
+      <li><a href="#protection">保護継電器・保護協調</a></li>
+      <li><a href="#switchgear">高圧受電・遮断器</a></li>
+      <li><a href="#transformer">変圧器・高圧機器</a></li>
+      <li><a href="#cable-ground">ケーブル・接地・絶縁</a></li>
+      <li><a href="#test">試験・測定・点検</a></li>
+      <li><a href="#power">非常電源・発電設備</a></li>
+      <li><a href="#control">制御・シーケンス</a></li>
+      <li><a href="#rules-trouble">法規・理論・事故</a></li>
+      <li><a href="#maintenance">設備管理・環境</a></li>
+      <li><a href="#tools">便利ツール・その他</a></li>
+      <li><a href="#site-operation">サイト運営・AI化</a></li>
+      <li><a href="#electrical-work">電気工事士・施工管理</a></li>
+      <li><a href="#building-maintenance">ビルメン・設備管理</a></li>
+    </ul>
+  </nav>
+  <section class="popular-pages" aria-labelledby="popular-heading">
   <h2 id="popular-heading">リアルタイム人気ページランキング</h2>
   <p class="popular-description">直近30分の閲覧数 TOP10（1分ごとに更新）</p>
   <ol id="popular-list" class="popular-list" hidden></ol>
   <p id="popular-status" role="status" aria-live="polite">ランキングを読み込み中...</p>
   <noscript>ランキングの表示にはJavaScriptが必要です。</noscript>
 </section>
-<link rel="stylesheet" href="/assets/popular-pages.css">
-<script defer src="/assets/popular-pages.js"></script>
-
+  <aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title">
+    <h2 id="portal-amazon-title">Amazonおすすめ商品</h2>
+    <div class="portal-amazon-list" data-amazon-sidebar>
+      <p class="portal-amazon-status" role="status">商品を読み込み中...</p>
+    </div>
+  </aside>
+  <div class="portal-articles">
+    <section class="portal-category portal-panel" aria-labelledby="protection">
 <h2 id="protection">保護継電器・保護協調</h2>
 <h3>OCR 過電流継電器 51</h3>
 <?php cat_prev("ocr");?>
@@ -45,7 +69,9 @@ eof;
 <?php cat_prev("mu");?>
 <h3>その他の保護継電器</h3>
 <?php cat_prev("1");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="switchgear">
 <h2 id="switchgear">高圧受電・開閉器・遮断器</h2>
 <h3>送電・配電・受電方式</h3>
 <?php cat_prev("souden");?>
@@ -63,7 +89,9 @@ eof;
 <?php cat_prev("cb");?>
 <h3>ヒューズ</h3>
 <?php cat_prev("f");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="transformer">
 <h2 id="transformer">変圧器・計器用変成器・高圧機器</h2>
 <h3>変圧器</h3>
 <?php cat_prev("3");?>
@@ -77,7 +105,9 @@ eof;
 <?php cat_prev("20");?>
 <h3>APFC 55</h3>
 <?php cat_prev("apfc");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="cable-ground">
 <h2 id="cable-ground">ケーブル・接地・絶縁</h2>
 <h3>高圧・低圧ケーブル</h3>
 <?php cat_prev("32");?>
@@ -89,7 +119,9 @@ eof;
 <?php cat_prev("33");?>
 <h3>メガー・絶縁抵抗測定</h3>
 <?php cat_prev("25");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="test">
 <h2 id="test">試験・測定・点検</h2>
 <h3>耐圧試験（絶縁耐力試験）</h3>
 <?php cat_prev("35");?>
@@ -99,7 +131,9 @@ eof;
 <?php cat_prev("26");?>
 <h3>掃除・メンテナンス</h3>
 <?php cat_prev("souji");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="power">
 <h2 id="power">非常電源・発電設備</h2>
 <h3>非常用自家発電設備</h3>
 <?php cat_prev("18");?>
@@ -107,11 +141,15 @@ eof;
 <?php cat_prev("chiku");?>
 <h3>太陽光発電設備</h3>
 <?php cat_prev("6");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="control">
 <h2 id="control">制御・シーケンス</h2>
 <h3>リレー・シーケンス制御</h3>
 <?php cat_prev("8");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="rules-trouble">
 <h2 id="rules-trouble">法規・理論・事故</h2>
 <h3>法規・規則</h3>
 <?php cat_prev("10");?>
@@ -119,11 +157,15 @@ eof;
 <?php cat_prev("11");?>
 <h3>事故・トラブル</h3>
 <?php cat_prev("12");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="maintenance">
 <h2 id="maintenance">設備管理・環境</h2>
 <h3>温度・湿度・空調管理</h3>
 <?php cat_prev("ondo");?>
+</section>
 
+    <section class="portal-category portal-panel" aria-labelledby="tools">
 <h2 id="tools">便利ツール・その他</h2>
 <h3>便利プログラム・便利ツール</h3>
 <?php cat_prev("15");?>
@@ -131,13 +173,16 @@ eof;
 <?php cat_prev("16");?>
 <h3>その他</h3>
 <?php cat_prev("9");?>
+</section>
 
-<h2>サイト運営・AI化</h2>
+    <section class="portal-category portal-panel" aria-labelledby="site-operation">
+<h2 id="site-operation">サイト運営・AI化</h2>
 <ul class="top-links">
 <li><a href="ai_site.php">でんきメモ AI化の流れ｜GitHub＋Cloudflareへの移行とメリット</a></li>
 </ul>
+</section>
 
-
+    <section class="portal-category portal-panel" aria-labelledby="electrical-work">
 <h2 id="electrical-work">電気工事士・電気施工管理メモ</h2>
 <h3>圧着端子・接続</h3>
 <?php cat_prev("j-tanshi");?>
@@ -163,8 +208,9 @@ eof;
 <?php cat_prev("j-skill");?>
 <h3>その他</h3>
 <?php cat_prev("j-3");?>
+</section>
 
-
+    <section class="portal-category portal-panel" aria-labelledby="building-maintenance">
 <h2 id="building-maintenance">ビルメン・設備管理メモ</h2>
 <h3>エレベーター・電気設備</h3>
 <?php cat_prev("b-1");?>
@@ -178,7 +224,12 @@ eof;
 <?php cat_prev("b-2");?>
 <h3>その他</h3>
 <?php cat_prev("b-5");?>
-
-<?php include("link.php"); ?>
+</section>
+    <section class="portal-category portal-panel" aria-label="関連サイト">
+      <?php include("link.php"); ?>
+    </section>
+  </div>
+</div>
+<script defer src="/assets/popular-pages.js"></script>
 
 <?php include("footer.php"); ?>

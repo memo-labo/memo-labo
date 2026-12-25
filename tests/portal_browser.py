@@ -1,0 +1,63 @@
+"""Browser layout check with a local fixture; no production tracking or ad clicks."""
+import functools, json, shutil, sys, tempfile, threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+repo = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(repo / "tools"))
+import build_static
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    src = root / "source"
+    src.mkdir()
+    for path in ("index.php", "style.css", "link.php"):
+        shutil.copy2(repo / "source" / path, src / path)
+    shutil.copytree(repo / "source" / "assets", src / "assets")
+    (src / "data.csv").write_text("ocr,ctd,CTD（コンデンサ引き外し電源装置）,CTDの目的・メリットとは？\nocr,ocr,OCR 過電流継電器,OCRの動作原理\n", encoding="utf-8")
+    for name in ("ctd", "ocr"):
+        (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<?php include("footer.php"); ?>', encoding="utf-8")
+    build_static.main(src, root / "dist")
+    class Handler(SimpleHTTPRequestHandler):
+        def log_message(self, *args): pass
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(root / "dist")))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    origin = f"http://127.0.0.1:{server.server_port}"
+    config = {"version":1,"enabled":True,"maxPerPage":4,"groups":{"articles":True,"home":True},"ads":[{"id":f"test-{i}","title":f"電気技術者の参考書・測定器 {i}","description":"","url":f"https://amzn.to/test-{i}","image":"/images/hon1.jpg","enabled":True} for i in range(5)]}
+    items = [{"path":"/ctd.php","title":"CTD（コンデンサ引き外し電源装置）","views":42},{"path":"/ocr.php","title":"OCR 過電流継電器の動作原理・整定値・試験方法","views":36}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+        for width in (1440, 800, 390):
+            page = browser.new_page(viewport={"width":width,"height":900})
+            page.route("https://**/*", lambda r:r.abort())
+            page.route("**/api/popular-pages", lambda r:r.fulfill(json={"items":items,"updatedAt":"2026-12-25T04:00:00Z"}))
+            page.route("**/assets/amazon-ads/config.json", lambda r:r.fulfill(json=config))
+            page.route("**/images/hon1.jpg",lambda r:r.fulfill(content_type="image/svg+xml",body='<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#e0eaf3"/></svg>'))
+            page.goto(origin + "/")
+            page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
+            assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
+            page.locator("#popular-list li").first.wait_for()
+            assert page.locator("#popular-list li").count()==2
+            assert page.locator("main > .nb-amazon-ad").count()==0
+            assert page.locator(".nb-ad-disclosure").count()==1
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            nav=page.locator(".portal-navigation").bounding_box()
+            rank=page.locator(".popular-pages").bounding_box()
+            ads=page.locator(".portal-amazon").bounding_box()
+            articles=page.locator(".portal-articles").bounding_box()
+            if width>900: assert nav["x"] < rank["x"] < ads["x"]
+            elif width>620: assert nav["y"] < rank["y"] and rank["x"] < ads["x"]
+            else: assert nav["y"] < rank["y"] < ads["y"] < articles["y"]
+            assert page.locator('#protection').count()==1
+            assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
+            print(f"Portal verified at {width}px")
+            page.close()
+        config["groups"]["home"]=False
+        page=browser.new_page(viewport={"width":1440,"height":900})
+        page.route("https://**/*",lambda r:r.abort())
+        page.route("**/assets/amazon-ads/config.json",lambda r:r.fulfill(json=config))
+        page.route("**/api/popular-pages",lambda r:r.fulfill(json={"items":[],"updatedAt":"2026-12-25T04:00:00Z"}))
+        page.goto(origin+"/");page.locator(".portal-amazon").wait_for(state="hidden")
+        assert page.locator(".portal-navigation").is_visible()
+        browser.close()
+    server.shutdown()

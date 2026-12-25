@@ -58,13 +58,23 @@ function appendDisclosure(){
   if(main)main.after(p);else document.body.append(p);
  }
 }
-async function renderPublic(){
+export async function renderPublic(){
  if(window.top!==window.self||document.querySelector('.nb-amazon-ad'))return;
  const body=document.querySelector('main[data-amazon-ad-page]'),group=articleGroup(location.pathname,body?.dataset.amazonAdPage);
  if(!group||!body)return;
+ const sidebar=group==='home'?body.querySelector('[data-amazon-sidebar]'):null;
+ const hideSidebar=()=>{if(sidebar)sidebar.closest('.portal-amazon').hidden=true};
  try{
-  const response=await fetch('/'+CONFIG_PATH,{cache:'no-cache',credentials:'omit'});if(!response.ok)return;
+  const response=await fetch('/'+CONFIG_PATH,{cache:'no-cache',credentials:'omit'});if(!response.ok){hideSidebar();return;}
   const config=cleanConfig(await response.json());
+  if(sidebar){
+   const selected=selectAds(config,group,4);
+   if(!selected.length){hideSidebar();return;}
+   const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/amazon-ads.css?v=2';document.head.append(css);
+   sidebar.replaceChildren(...selected.map(ad=>createAdCard(ad)));
+   appendDisclosure();
+   return;
+  }
   const related=body.querySelector(':scope > .related-pages,:scope > .related-links');
   const headings=Array.from(body.children).filter(e=>e.matches('h2,h3')&&(!related||e.compareDocumentPosition(related)&Node.DOCUMENT_POSITION_FOLLOWING));
   const textLength=Array.from(body.childNodes).filter(e=>e!==related&&!(e.nodeType===1&&e.matches('script,style,.related-pages,.related-links,.article-title,h1'))).reduce((n,e)=>n+(e.textContent||'').replace(/\s/g,'').length,0);
@@ -75,7 +85,7 @@ async function renderPublic(){
   const anchors=ads.slice(0,-1).map((_,i)=>headings[Math.min(headings.length-1,Math.floor(headings.length*(i+1)/ads.length))]);
   ads.forEach((ad,i)=>{const card=createAdCard(ad);const anchor=anchors[i]||related;if(anchor)body.insertBefore(card,anchor);else body.append(card)});
   appendDisclosure();
- }catch{/* Invalid or unavailable settings must not create broken ads. */}
+ }catch{hideSidebar();/* Invalid or unavailable settings must not create broken ads. */}
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&!location.pathname.startsWith('/editor/')){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderPublic,{once:true});else renderPublic();
