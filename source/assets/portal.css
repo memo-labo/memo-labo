@@ -172,3 +172,6 @@ body.portal-article{width:100%;max-width:none;margin:0;padding:0 24px;background
 .portal-brand-illustration img{display:block;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;margin:0!important}
 .portal-brand-illustration img[hidden]{display:none!important}
 @media(max-width:620px){:is(.portal-home,.portal-article) .portal-masthead header{gap:8px}.portal-brand-illustration{flex-basis:66px;width:66px;height:60px}}
+
+/* Legacy images accidentally placed inside a heading must not show a heading stripe. */
+.portal-article .article-portal-layout>main h2:has(img)::before{display:none}

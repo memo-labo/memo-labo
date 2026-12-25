@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (src / "images").mkdir()
     (src / "images" / "working.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120"/></svg>', encoding="utf-8")
     for name in ("ctd", "ocr"):
-        (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<img id="valid-image" src="/images/working.svg"><a href="/images/missing.jpg"><img src="/images/missing.jpg"></a><a href="https://example.org/"><img id="external-broken" src="https://example.org/missing.png"></a><p id="caption">画像の説明</p>\n<?php include("footer.php"); ?>', encoding="utf-8")
+        (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<img id="valid-image" src="/images/working.svg" style="width:90px!important;max-width:100%!important;height:auto!important"><a href="/images/missing.jpg"><img src="/images/missing.jpg"></a><a href="https://example.org/"><img id="external-broken" src="https://example.org/missing.png"></a><p id="caption">画像の説明</p><h2 id="legacy-image-heading"><img src="/images/working.svg"></h2>\n<?php include("footer.php"); ?>', encoding="utf-8")
     for i in range(10):
         name = f"discovery-{i}"
         (src/"images"/f"{name}.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#e4edf5"/></svg>',encoding="utf-8")
@@ -103,6 +103,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator("main h2").first.inner_text()=="テスト記事"
             page.locator("#external-broken").wait_for(state="detached")
             assert page.locator('#valid-image').evaluate("img => img.complete && img.naturalWidth > 0")
+            assert abs(page.locator('#valid-image').bounding_box()['width']-90)<2
+            assert page.locator('#legacy-image-heading').evaluate("el => getComputedStyle(el,'::before').display")=='none'
             assert page.locator('img[src="/images/missing.jpg"]').count()==0
             assert page.locator('a[href="https://example.org/"]').count()==0
             assert page.locator('#caption').inner_text()=="画像の説明"

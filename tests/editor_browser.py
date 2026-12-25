@@ -9,8 +9,10 @@ import build_static
 tmp=tempfile.TemporaryDirectory()
 root=Path(tmp.name)
 (root/'source').mkdir()
+(root/'source'/'images').mkdir()
+Image.new('RGB',(400,240),(220,230,240)).save(root/'source'/'images'/'existing.png')
 (root/'source'/'data.csv').write_text('x,qb_clean,清掃,清掃メモ\n',encoding='utf-8')
-(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><p>テスト記事です。</p>\n<?php include("footer.php"); ?>\n',encoding='utf-8')
+(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><p>テスト記事です。</p><img src="/images/existing.png" alt="既存画像">\n<?php include("footer.php"); ?>\n',encoding='utf-8')
 build_static.main(root/'source',root/'dist')
 CSP="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'"
 class Handler(SimpleHTTPRequestHandler):
@@ -67,6 +69,16 @@ with sync_playwright() as p:
  frame=page.frame_locator('#visual')
  assert frame.locator('body').get_attribute('contenteditable')=='true'
  print('Frame loaded',frame.locator('body').inner_text()[:90])
+ # Existing images can be selected and resized without replacing the image file.
+ frame.locator('img[alt="既存画像"]').click()
+ expect(page.locator('#image-size-tools')).to_be_visible()
+ page.locator('#image-width').fill('280')
+ page.locator('#image-width-apply').click()
+ assert abs(frame.locator('img[alt="既存画像"]').evaluate('el=>el.getBoundingClientRect().width')-280)<2
+ assert frame.locator('img[alt="既存画像"]').evaluate('el=>el.style.getPropertyPriority("width")')=='important'
+ page.locator('[data-image-width="75%"]').click()
+ assert frame.locator('img[alt="既存画像"]').evaluate('el=>el.style.width')=='75%'
+ page.locator('#image-width').fill('280');page.locator('#image-width-apply').click()
  page.locator('#title').fill('テストタイトル')
  page.locator('#description').fill('テストSEO説明文')
  frame.locator('body').press('End')
@@ -74,11 +86,18 @@ with sync_playwright() as p:
  frame.locator('body').press('Enter')
  frame.locator('body').type('テスト追記')
  # Add a real PNG via the UI file input. Only the compressed WebP should enter the commit.
+ # Place the caret at the start of a heading to verify insertion stays outside it.
+ frame.locator('h2').evaluate('(el)=>{const d=el.ownerDocument,r=d.createRange();r.selectNodeContents(el);r.collapse(true);const s=d.getSelection();s.removeAllRanges();s.addRange(r);d.dispatchEvent(new Event("selectionchange"));}')
  im=Image.new('RGB',(2200,1300),(232,239,242));buf=io.BytesIO();im.save(buf,format='PNG')
  page.locator('#image-file').set_input_files({'name':'screenshot.png','mimeType':'image/png','buffer':buf.getvalue()})
  expect(page.locator('#image-status')).to_contain_text('WebP・',timeout=12000)
  print(page.locator('#image-status').inner_text())
  assert frame.locator('img[data-editor-asset]').count()==1
+ assert frame.locator('h2 img').count()==0
+ assert frame.locator('h2').first.inner_text()=='清掃'
+ expect(page.locator('#image-size-tools')).to_be_visible()
+ page.locator('#image-width').fill('360');page.locator('#image-width-apply').click()
+ assert abs(frame.locator('img[data-editor-asset]').evaluate('el=>el.getBoundingClientRect().width')-360)<2
  page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
  assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
  page.locator('#visual-btn').click();page.locator('#visual').wait_for(state='visible')
@@ -99,7 +118,8 @@ with sync_playwright() as p:
  assert entries['source/qb_clean.php']['content'].startswith('<?php include("header.php"); ?>')
  assert entries['source/qb_clean.php']['content'].rstrip().endswith('<?php include("footer.php"); ?>')
  assert len([k for k in entries if re.fullmatch(r'source/images/editor/[0-9a-f]{64}\.webp',k)])==1
- assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
+ assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'data-editor-selected' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
+ assert 'width: 360px !important' in entries['source/qb_clean.php']['content'] and 'width: 280px !important' in entries['source/qb_clean.php']['content']
  blob=next(data for method,u,data in requests if u=='/git/blobs')
  binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
  print('Mock publish verified',list(entries), 'compressed bytes',len(binary))

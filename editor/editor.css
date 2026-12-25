@@ -4,3 +4,11 @@
 
 /* Keep the ad manager accessible even on mobile. */
 .top-actions>a.ads-link{display:inline-block;white-space:nowrap;font-weight:650;font-size:14px}@media(max-width:520px){.top{gap:8px}.top .brand{font-size:16px}.top-actions>a.ads-link{font-size:12px}.top-actions button{font-size:12px;padding:6px 8px}.top-actions{gap:8px}}
+
+.image-size-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px;padding:10px;border:1px solid #cbdde7;border-radius:7px;background:#edf5f8}
+.image-size-tools strong{font-size:14px;color:var(--accent-dark);margin-right:4px}
+.image-size-tools label{font-size:13px;margin:0}
+.image-size-tools input[type=number]{width:86px;padding:5px 7px}
+.image-size-tools button{font-size:13px;padding:5px 9px}
+.image-presets{display:flex;gap:5px;flex-wrap:wrap}
+.image-size-tools .muted{margin-left:4px}

@@ -219,7 +219,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     search='' if section and not is_article else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
     amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=5"></script>'
     ad_page='' if is_404 else ('home' if is_index else 'articles')
-    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=6">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css"><link rel="stylesheet" href="/assets/article-discovery.css?v=1">' if is_root else '')
+    portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=7">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css"><link rel="stylesheet" href="/assets/article-discovery.css?v=1">' if is_root else '')
     body_class=' class="portal-home"' if is_root else (' class="portal-article"' if is_article else '')
     masthead=f'<div class="portal-masthead"><header><div class="portal-brand-name">{logo}{tagline}</div><a class="portal-brand-illustration" href="/sozai.php" aria-label="イラスト素材ページへ" title="イラスト素材を見る"><img alt="" width="88" height="72" hidden></a></header>{search}</div><nav class="portal-global-nav" aria-label="サイトナビゲーション"><a href="/">ホーム</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電設備</a><a href="/#test">試験・測定</a><a href="/#popular-heading">人気記事</a><a href="/#tools">便利ツール</a></nav>' if is_root or is_article else f'<header>{logo}{tagline}</header>{search}'
     content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'

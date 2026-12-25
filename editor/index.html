@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>記事管理｜でんきメモ</title><link rel="stylesheet" href="/editor/editor.css?v=3"><script defer src="/editor/editor.js?v=2"></script></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>記事管理｜でんきメモ</title><link rel="stylesheet" href="/editor/editor.css?v=4"><script defer src="/editor/editor.js?v=3"></script></head><body>
 <header class="top"><a class="brand" href="/editor/">でんきメモ <span>記事管理</span></a><div class="top-actions"><a class="ads-link" href="/editor/ads.html">広告管理</a><a href="/" target="_blank" rel="noopener">公開サイト ↗</a><button id="saved-connect-top" hidden>保存済みで接続</button><button id="auth-toggle">GitHub接続</button></div></header>
 <div class="app"><aside class="sidebar"><div class="side-header"><h2>記事一覧</h2><label class="switch"><input type="checkbox" id="admin-mode">公開記事に編集リンクを表示</label><input type="search" id="search" placeholder="タイトル・URL・カテゴリを検索" aria-label="記事検索"><label for="category">カテゴリ</label><select id="category"><option value="">すべて</option></select><p id="count" class="muted" role="status">読み込み中…</p></div><nav id="articles" aria-label="記事一覧"></nav></aside>
 <main><section class="auth" id="auth" hidden><h2>GitHubの認証</h2>
@@ -16,7 +16,13 @@
 <label for="description">SEO説明文</label><textarea id="description" rows="3" maxlength="500"></textarea><p class="muted">記事一覧の短い表示名、URL、広告、関連記事の設定は変更しません。</p>
 <div id="body-tools"><div class="body-head"><h2>本文</h2><div class="modes"><button id="visual-btn" class="selected">ビジュアル</button><button id="html-btn">HTML</button></div></div>
 <div class="toolbar" id="toolbar" aria-label="本文編集ツール"><button data-cmd="formatBlock" data-value="h2">見出し2</button><button data-cmd="formatBlock" data-value="h3">見出し3</button><button data-cmd="formatBlock" data-value="p">段落</button><button data-cmd="bold"><b>太字</b></button><button data-cmd="italic"><i>斜体</i></button><button data-cmd="insertUnorderedList">箇条書き</button><button data-cmd="insertOrderedList">番号リスト</button><button id="insert-link">リンク</button><button id="insert-video">YouTube</button><button id="insert-image">画像</button><input type="file" id="image-file" accept="image/png,image/jpeg,image/webp" hidden><button data-cmd="undo">元に戻す</button></div>
-<p class="muted" id="image-status">スクリーンショットを貼り付け（Ctrl+V）または画像を選択すると、WebPに圧縮して挿入します。元画像はアップロードしません。</p>
+<p class="muted" id="image-status">スクリーンショットを貼り付け（Ctrl+V）または画像を選択すると、WebPに圧縮して挿入します。元画像はアップロードしません。挿入済みの画像をクリックするとサイズを変更できます。</p>
+<div id="image-size-tools" class="image-size-tools" hidden aria-label="画像サイズ調整">
+  <strong>画像サイズ</strong><label for="image-width">幅（px）</label><input id="image-width" type="number" min="20" max="2400" step="1" inputmode="numeric" aria-label="画像の幅（px）">
+  <button id="image-width-apply" type="button">適用</button>
+  <div class="image-presets" aria-label="本文幅に対する割合"><button type="button" data-image-width="50%">50%</button><button type="button" data-image-width="75%">75%</button><button type="button" data-image-width="100%">100%</button><button type="button" data-image-width="auto">自動</button></div>
+  <span id="image-size-label" class="muted" aria-live="polite"></span>
+</div>
 <iframe id="visual" title="本文編集" sandbox="allow-same-origin"></iframe><textarea id="html" hidden spellcheck="false" aria-label="本文HTML"></textarea>
 </div><div class="savebar"><span id="status" role="status" aria-live="polite">記事を読み込み中…</span><button id="save" class="primary" disabled>変更を確認・公開</button></div><div id="review" class="auth" hidden><h2>公開前の確認</h2><dl id="review-details"></dl><p>GitHubのmainにコミットするとCloudflareの自動公開が開始されます。</p><div class="inline"><button id="confirm-save" class="primary">GitHubに保存・公開</button><button id="cancel-save">キャンセル</button></div></div><p id="commit-result"></p>
 </section></main></div></body></html>
