@@ -1,6 +1,6 @@
   <?php include("header.php"); ?>
   
-<h2><img src="/images/editor/0dd722aed5ab2233aaf938ae188572d1f6c69a4ab0df54d127914ea09717d9ef.webp" alt="" width="539" height="638" loading="lazy"><br></h2><h2>有接点リレー方式（有接点シーケンス）</h2>
+<h2><span style="font-weight: normal;">有接点リレー方式（有接点シーケンス）</span></h2>
 電磁リレーをスイッチとして利用し制御する方式。<br>
 表現方法としてシーケンス図が用いられる。<br>
 負荷容量が大きく電気的ノイズに安定している。<br>
