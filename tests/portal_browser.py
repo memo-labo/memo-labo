@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.goto(origin + "/")
             logo_img=page.locator(".portal-brand-illustration img")
             logo_img.wait_for()
-            assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png"]
+            assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png","/images/cri.png","/images/cri2.png","/images/hello.png","/images/hello2.png","/images/suya.png","/images/jyosi1.png","/images/jyosi2.png","/material/metabo.png","/material/metabo1.png","/material/metabo2.png","/images/osouji.png","/images/jyosei1.png","/material/keibi.png","/material/nogineko.png","/material/taiko.png","/images/20211011-2.png","/images/20211012-1.png","/images/20211009-5.png","/material/d3.gif","/material/nandemo1.gif","/material/clamp.png","/material/pas.png","/material/kendenki.svg"]
             assert logo_img.evaluate("img => img.complete && img.naturalWidth > 0")
             assert logo_img.bounding_box()["width"] <= 88
             assert page.locator(".portal-brand-name .site-logo").bounding_box()["x"] < logo_img.bounding_box()["x"]
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
             page.goto(origin + "/ctd.html")
             page.locator(".portal-brand-illustration img").wait_for()
-            assert page.locator(".portal-brand-illustration img").get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png"]
+            assert page.locator(".portal-brand-illustration img").get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png","/images/cri.png","/images/cri2.png","/images/hello.png","/images/hello2.png","/images/suya.png","/images/jyosi1.png","/images/jyosi2.png","/material/metabo.png","/material/metabo1.png","/material/metabo2.png","/images/osouji.png","/images/jyosei1.png","/material/keibi.png","/material/nogineko.png","/material/taiko.png","/images/20211011-2.png","/images/20211012-1.png","/images/20211009-5.png","/material/d3.gif","/material/nandemo1.gif","/material/clamp.png","/material/pas.png","/material/kendenki.svg"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator("main h1.article-title").is_visible()
             assert page.locator("main h2").first.inner_text()=="テスト記事"
