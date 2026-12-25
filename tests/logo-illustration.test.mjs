@@ -20,8 +20,9 @@ test('random logo selects just one illustration and exposes it after loading',()
 });
 test('missing illustration retries remaining candidates without repeating any',()=>{
   const {img,urls,handlers}=run(0);
-  for(let i=0;i<8;i++)handlers.error();
-  assert.equal(urls.length,8);
-  assert.equal(new Set(urls).size,8);
+  for(let i=0;i<5;i++)handlers.error();
+  assert.equal(urls.length,5);
+  assert.equal(new Set(urls).size,5);
+  assert.deepEqual(urls,["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png"]);
   assert.equal(img.hidden,true);
 });

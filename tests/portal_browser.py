@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.goto(origin + "/")
             logo_img=page.locator(".portal-brand-illustration img")
             logo_img.wait_for()
-            assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211010-3.png","/images/20211010-4.png","/images/20211010-7.png","/images/20211011-1.png"]
+            assert logo_img.get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png"]
             assert logo_img.evaluate("img => img.complete && img.naturalWidth > 0")
             assert logo_img.bounding_box()["width"] <= 88
             assert page.locator(".portal-brand-name .site-logo").bounding_box()["x"] < logo_img.bounding_box()["x"]
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator('#protection + h3 + ul a[href="ctd.php"]').count()==1
             page.goto(origin + "/ctd.html")
             page.locator(".portal-brand-illustration img").wait_for()
-            assert page.locator(".portal-brand-illustration img").get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211010-3.png","/images/20211010-4.png","/images/20211010-7.png","/images/20211011-1.png"]
+            assert page.locator(".portal-brand-illustration img").get_attribute("src") in ["/images/20211010-5.png","/images/20211010-6.png","/images/20211010-8.png","/images/20211010-9.png","/images/20211011-1.png"]
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator("main h1.article-title").is_visible()
             assert page.locator("main h2").first.inner_text()=="テスト記事"
