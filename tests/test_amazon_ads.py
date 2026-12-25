@@ -24,7 +24,7 @@ class AmazonAdsTests(unittest.TestCase):
             self.assertIn('class="portal-article"',article)
             self.assertIn('class="article-portal-layout"',article)
             self.assertIn('data-amazon-sidebar',article)
-            self.assertIn('/assets/portal.css?v=3',article)
+            self.assertIn('/assets/portal.css?v=4',article)
             self.assertIn('<h2>Body</h2><p>Text</p>',article)
             self.assertNotIn('portal-article',(out/'404.html').read_text())
             self.assertNotIn('/assets/amazon-ads.js',(out/'404.html').read_text())

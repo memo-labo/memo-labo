@@ -50,7 +50,8 @@ with tempfile.TemporaryDirectory() as tmp:
             profile=page.locator(".portal-profile").bounding_box()
             assert page.locator(".portal-navigation li").count()==13
             if width>900:
-                assert nav["y"] < rank["y"] and rank["x"] < profile["x"]
+                assert nav["x"] + nav["width"] <= rank["x"] and rank["x"] + rank["width"] <= profile["x"]
+                assert nav["y"] == rank["y"] == profile["y"]
             else:
                 assert nav["y"] < rank["y"] < articles["y"] < profile["y"]
             assert profile["y"] < ads["y"]
@@ -79,7 +80,10 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             content=page.locator(".article-portal-layout > main").bounding_box()
             ads=page.locator(".portal-amazon").bounding_box()
-            if width>900: assert content["x"]+content["width"] <= ads["x"]
+            if width>900:
+                article_nav=page.locator(".article-portal-nav").bounding_box()
+                assert article_nav["x"]+article_nav["width"] <= content["x"]
+                assert content["x"]+content["width"] <= ads["x"]
             else: assert content["y"]+content["height"] <= ads["y"]
             print(f"Home and article portals verified at {width}px")
             page.close()
