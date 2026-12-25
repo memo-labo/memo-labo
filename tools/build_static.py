@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import csv, html, json, re, shutil, sys, hashlib
+from image_links import strip_missing_images
 
 SITE='https://memo-labo.com'; GA='G-R90T9GG6PR'
 EXCLUDE={'header.php','header2.php','footer.php','functions.php','script.php','search.php','random.php','sitemap.php','count.php','link.php'}
@@ -202,6 +203,7 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     else:site_title='でんきメモ'; index_title='でんきメモ | 高圧受電設備、保護継電器、測定器、電気主任技術者、電気管理技術者の知識'; tagline='<p>電気管理技術者の備忘録</p>'
     canonical=SITE+'/'+str(rel).replace('\\','/'); is_root=rel==Path('index.php'); is_404=rel==Path('404.php'); is_article=not is_index and not is_404
     if is_root:canonical=SITE+'/'
+    if is_article:b=strip_missing_images(b,src,rel)
     full=index_title if is_index else title+' - '+site_title; og_title=index_title if is_index else title; description=article_description(src,rel,b,full,is_index)
     logo='<h1 class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></h1>' if is_index else '<div class="site-logo"><a href="https://memo-labo.com/">でんきメモ</a></div>'; h1='' if is_index else f'<h1 class="article-title">{html.escape(title)}</h1>'
     icon_rel=Path(section,'icon',stem+'.jpg') if section in ('j','b') else Path('icon',stem+'.jpg'); image_meta=''
@@ -221,8 +223,9 @@ def render(rel,stem,b,rs,script,src,is_index=False):
         navigation='<nav class="article-portal-nav" aria-label="記事カテゴリ"><a href="/">トップ</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電・遮断器</a><a href="/#test">試験・測定</a><a href="/#maintenance">設備管理</a><a href="/#tools">便利ツール</a></nav>'
         sidebar='<aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title"><h2 id="portal-amazon-title">Amazonおすすめ商品</h2><div class="portal-amazon-list" data-amazon-sidebar><p class="portal-amazon-status" role="status">商品を読み込み中...</p></div></aside>'
         content=f'{navigation}<div class="article-portal-layout">{content}{sidebar}</div>'
+    image_script='<script src="/assets/article-images.js?v=1"></script>' if is_article else ''
     admin_script='<script defer src="/editor/admin-mode.js?v=1"></script>' if editor_eligible(rel) else ''
-    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css">{portal_style}<title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>{adsense}{extra_script}{admin_script}{amazon_script}</head><body{body_class}><div class="wrapper">{masthead}{content}<div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
+    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel="stylesheet" href="{root}style.css">{portal_style}<title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">{robots}<link rel="canonical" href="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{html.escape(og_title)}"><meta name="twitter:description" content="{html.escape(description)}"><meta property="og:type" content="{'website' if is_index else 'article'}"><meta property="og:site_name" content="でんきメモ"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{html.escape(og_title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:locale" content="ja_JP">{image_meta}{structured}<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA}');</script>{adsense}{extra_script}{admin_script}{amazon_script}{image_script}</head><body{body_class}><div class="wrapper">{masthead}{content}<div class="return"><a href="https://memo-labo.com/">TOPに戻る</a></div></div></body></html>'''
 
 def make_search(out,src):
     rs=rows_for(src,Path('index.php')); data=[{'url':r[1]+'.php','title':page_title(src,Path(r[1]+'.php'),rs),'label':r[2]} for r in rs if r[1]!='404' and (out/(r[1]+'.html')).is_file()]

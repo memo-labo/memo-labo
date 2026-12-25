@@ -15,8 +15,10 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copy2(repo / "source" / path, src / path)
     shutil.copytree(repo / "source" / "assets", src / "assets")
     (src / "data.csv").write_text("ocr,ctd,CTD（コンデンサ引き外し電源装置）,CTDの目的・メリットとは？\nocr,ocr,OCR 過電流継電器,OCRの動作原理\n", encoding="utf-8")
+    (src / "images").mkdir()
+    (src / "images" / "working.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120"/></svg>', encoding="utf-8")
     for name in ("ctd", "ocr"):
-        (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<?php include("footer.php"); ?>', encoding="utf-8")
+        (src / (name + ".php")).write_text('<?php include("header.php"); ?>\n<h2>テスト記事</h2>\n<img id="valid-image" src="/images/working.svg"><a href="/images/missing.jpg"><img src="/images/missing.jpg"></a><a href="https://example.org/"><img id="external-broken" src="https://example.org/missing.png"></a><p id="caption">画像の説明</p>\n<?php include("footer.php"); ?>', encoding="utf-8")
     build_static.main(src, root / "dist")
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *args): pass
@@ -54,6 +56,11 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator(".portal-amazon-list .nb-amazon-ad").first.wait_for()
             assert page.locator("main h1.article-title").is_visible()
             assert page.locator("main h2").first.inner_text()=="テスト記事"
+            page.locator("#external-broken").wait_for(state="detached")
+            assert page.locator('#valid-image').evaluate("img => img.complete && img.naturalWidth > 0")
+            assert page.locator('img[src="/images/missing.jpg"]').count()==0
+            assert page.locator('a[href="https://example.org/"]').count()==0
+            assert page.locator('#caption').inner_text()=="画像の説明"
             assert page.locator(".article-portal-nav a[href='/#protection']").count()==1
             assert page.locator(".portal-amazon-list .nb-amazon-ad").count()==4
             assert page.locator("main .nb-amazon-ad").count()==0
