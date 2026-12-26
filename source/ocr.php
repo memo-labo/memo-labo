@@ -58,25 +58,7 @@ OCR二次側の整定計算値<br><br>
 使用する継電器の整定目盛から適切な値を選ぶ。5Aタップがある機種なら5Aが候補になる。<br><br>
 
 <h3>限時タップ計算</h3>
-<form name="ocr">
-契約電力 <input type="number" name="kw" value="200"> kW<br>
-力率 <input type="number" name="pf" value="0.9" step="0.01" min="0.1" max="1"> cosφ<br>
-CT一次 <input type="number" name="Ict1" value="30"> A<br>
-整定倍率 <input type="number" name="rate" value="1.5" step="0.1"> 倍<br>
-<input type="button" value="計算" onclick="Add()">
-<input type="number" name="Itap" step="0.1"> A（二次側計算値）<br>
-</form>
-
-<script>
-function Add(){
-  var kw = parseFloat(document.ocr.kw.value);
-  var pf = parseFloat(document.ocr.pf.value);
-  var Ict1 = parseFloat(document.ocr.Ict1.value);
-  var rate = parseFloat(document.ocr.rate.value);
-  if(!kw || !pf || !Ict1 || !rate){ return; }
-  document.ocr.Itap.value = ((kw / (1.732 * 6.6 * pf)) * (5 / Ict1) * rate).toFixed(1);
-}
-</script>
+<div class="article-summary"><span class="article-summary-title">便利ツール</span><p><a href="/ocr_calc.php#time-element"><strong>OCR 限時要素 計算ツールを開く →</strong></a></p></div>
 
 <h2>ダイヤル整定（動作時間）</h2>
 
@@ -118,23 +100,7 @@ OCR二次側<br>
 <strong>実際の整定は、この計算だけで決めず保護協調曲線で確認する。</strong><br>
 
 <h3>瞬時要素 概算計算（定格電流×倍率）</h3>
-<form name="I50">
-設備容量 <input type="number" name="kva" value="800"> kVA<br>
-CT一次 <input type="number" name="Ict1" value="100"> A<br>
-倍率 <input type="number" name="rate" value="10" step="1"> 倍<br>
-<input type="button" value="計算" onclick="Add2()">
-<input type="number" name="Itap" step="0.1"> A（二次側計算値）<br>
-</form>
-
-<script>
-function Add2(){
-  var kva = parseFloat(document.I50.kva.value);
-  var Ict1 = parseFloat(document.I50.Ict1.value);
-  var rate = parseFloat(document.I50.rate.value);
-  if(!kva || !Ict1 || !rate){ return; }
-  document.I50.Itap.value = ((kva / (1.732 * 6.6)) * (5 / Ict1) * rate).toFixed(1);
-}
-</script>
+<div class="article-summary"><span class="article-summary-title">便利ツール</span><p><a href="/ocr_calc.php#instant-element"><strong>OCR 瞬時要素 計算ツールを開く →</strong></a></p></div>
 
 <h2>OCRとVCBの遮断時間</h2>
 
