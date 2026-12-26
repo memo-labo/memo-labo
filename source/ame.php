@@ -33,7 +33,7 @@
 縛るのも、ほどくのも簡単にできる<br><br><b>
 
 フックのついたゴム</b><br>
-ひものように縛る必要がなくなるので楽に固定できる。<br>
+ひものように縛る必要がなくなるので楽に固定できる。</div><div><br></div><div><b>伸縮ハシゴ<br></b></div><div>下駄基礎があるキュービクルでは高さがあるので脚立ハシゴでは天井まで届かない。<br>伸縮タイプのハシゴがあれば高いキュービクルでも安全に天井に登れる。</div><div><a href="https://link.amazon/B03bf8wAT"><img src="/images/editor/2a28f8d267b114aa48f5a6fb5a9b0d3936d815be6a0d50a1a1f294698b706c21.webp" alt="" width="504" height="572" loading="lazy"></a><br>
 
 
 <h2>試験器の故障を防ぐアイデア</h2>
