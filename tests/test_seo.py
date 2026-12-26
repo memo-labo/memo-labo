@@ -81,6 +81,22 @@ class StaticSEO(unittest.TestCase):
             self.assertIn('googletagmanager.com/gtag/js', text)
         self.assertNotIn(marker, (self.out / '404.html').read_text())
 
+    def test_adsense_unit_inside_article_only(self):
+        slot = 'data-ad-slot="5232546618"'
+        push = '(adsbygoogle = window.adsbygoogle || []).push({});'
+        for name in ('ocr.html', 'number.html', 'otu4.html'):
+            text = (self.out / name).read_text()
+            self.assertEqual(text.count(slot), 1, name)
+            main = text.split('<main data-amazon-ad-page="articles">', 1)[1].split('</main>', 1)[0]
+            self.assertIn(slot, main, name)
+            self.assertIn('data-full-width-responsive="true"', main)
+            self.assertIn(push, main)
+            self.assertLess(main.index(slot), main.index(push))
+            self.assertIn('data-ad-client="ca-pub-8063230043817903"', main)
+        for name in ('index.html', '404.html', 'search.html', 'editor/index.html'):
+            self.assertNotIn(slot, (self.out / name).read_text(), name)
+        self.assertNotIn(slot, json.loads((self.out / 'editor/articles/otu4.json').read_text())['body'])
+
     def test_legacy_metadata_is_preserved(self):
         titles = build.seo_overrides(ROOT / 'source', 'title')
         descriptions = build.seo_overrides(ROOT / 'source', 'description')

@@ -222,7 +222,14 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=7">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css"><link rel="stylesheet" href="/assets/article-discovery.css?v=1">' if is_root else '')
     body_class=' class="portal-home"' if is_root else (' class="portal-article"' if is_article else '')
     masthead=f'<div class="portal-masthead"><header><div class="portal-brand-name">{logo}{tagline}</div><a class="portal-brand-illustration" href="/sozai.php" aria-label="イラスト素材ページへ" title="イラスト素材を見る"><img alt="" width="88" height="72" hidden></a></header>{search}</div><nav class="portal-global-nav" aria-label="サイトナビゲーション"><a href="/">ホーム</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電設備</a><a href="/#test">試験・測定</a><a href="/#popular-heading">人気記事</a><a href="/#tools">便利ツール</a></nav>' if is_root or is_article else f'<header>{logo}{tagline}</header>{search}'
-    content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
+    # Use the AdSense loader already emitted in the head; keep the ad out of the editable source.
+    article_adsense = ''
+    if is_article and not re.search(r"""\bdata-ad-slot\s*=\s*["']?5232546618\b""", b, re.I):
+        article_adsense = ('<!-- 1 --><ins class="adsbygoogle" style="display:block" '
+                           'data-ad-client="ca-pub-8063230043817903" data-ad-slot="5232546618" '
+                           'data-ad-format="auto" data-full-width-responsive="true"></ins>'
+                           '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>')
+    content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{article_adsense}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
     if is_article:
         navigation='<nav class="article-portal-nav" aria-label="記事カテゴリ"><h2>カテゴリー</h2><a href="/">トップ</a><a href="/#protection">保護継電器・保護協調</a><a href="/#switchgear">高圧受電・遮断器</a><a href="/#transformer">変圧器・高圧機器</a><a href="/#cable-ground">ケーブル・接地・絶縁</a><a href="/#test">試験・測定・点検</a><a href="/#power">非常電源・発電設備</a><a href="/#control">制御・シーケンス</a><a href="/#rules-trouble">法規・理論・事故</a><a href="/#maintenance">設備管理・環境</a><a href="/#tools">便利ツール・その他</a><a href="/#site-operation">サイト運営・AI化</a><a href="/#electrical-work">電気工事士・施工管理</a><a href="/#building-maintenance">ビルメン・設備管理</a></nav>'
         sidebar='<aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title"><h2 id="portal-amazon-title">Amazonおすすめ商品</h2><div class="portal-amazon-list" data-amazon-sidebar><p class="portal-amazon-status" role="status">商品を読み込み中...</p></div></aside>'
