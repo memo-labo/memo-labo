@@ -7,7 +7,7 @@
 重みがあるので強風が吹いても煽られにくい。<br>
 ドアを開けた時にひっかかっても破られにくい。<br>
 使ってて安心感・安定感がある<br>
-<img src="images/ame1.jpg" style="max-width:250px;"><br>
+<a href="https://link.amazon/B06zxBJ1Q"><img src="images/ame1.jpg" style="max-width:250px;"></a><br>
 
 <h2>キュービクル養生の方法</h2>
 <img src="images/ame2.png" style="max-width:800px;"><br>
@@ -25,7 +25,7 @@
 値段が高い（Amazonで買うと比較的安い）<br>
 とりつけ、取り外しがとても簡単<br>
 だけどすぐ無くなる（気がついたら個数が減ってる）<br>
-強風にあおられてブルーシートが外れてその勢いで磁石が飛んでしまう場合がある</div><div><br></div><div><img src="/images/editor/953467c9d391af37e9eac7027ea8e64aa9098fb4333aa13d369478ab3f08e3f7.webp" alt="" width="656" height="647" loading="lazy" style="width: 300px !important; max-width: 100% !important; height: auto !important;"><br><br><b>
+強風にあおられてブルーシートが外れてその勢いで磁石が飛んでしまう場合がある</div><div><br></div><div><a href="https://link.amazon/B0dV5ZBJE"><img src="/images/editor/953467c9d391af37e9eac7027ea8e64aa9098fb4333aa13d369478ab3f08e3f7.webp" alt="" width="656" height="647" loading="lazy" style="width: 300px !important; max-width: 100% !important; height: auto !important;"></a><br><br><b>
 
 インシュロック（何度も使えるタイプ）</b><br>
 値段が安い<br>
