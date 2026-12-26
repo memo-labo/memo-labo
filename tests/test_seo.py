@@ -86,12 +86,14 @@ class StaticSEO(unittest.TestCase):
         push = '(adsbygoogle = window.adsbygoogle || []).push({});'
         for name in ('ocr.html', 'number.html', 'otu4.html'):
             text = (self.out / name).read_text()
-            self.assertEqual(text.count(slot), 1, name)
+            self.assertGreaterEqual(text.count(slot), 1, name)
+            self.assertLessEqual(text.count(slot), 5, name)
             main = text.split('<main data-amazon-ad-page="articles">', 1)[1].split('</main>', 1)[0]
             self.assertIn(slot, main, name)
             self.assertIn('data-full-width-responsive="true"', main)
             self.assertIn(push, main)
             self.assertLess(main.index(slot), main.index(push))
+            self.assertEqual(main.count(slot), main.count(push), name)
             self.assertIn('data-ad-client="ca-pub-8063230043817903"', main)
         for name in ('index.html', '404.html', 'search.html', 'editor/index.html'):
             self.assertNotIn(slot, (self.out / name).read_text(), name)

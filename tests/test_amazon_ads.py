@@ -18,7 +18,7 @@ class AmazonAdsTests(unittest.TestCase):
             for name,group in [('article.html','articles'),('index.html','home')]:
                 page=(out/name).read_text()
                 self.assertIn(f'data-amazon-ad-page="{group}"',page)
-                self.assertIn('/assets/amazon-ads.js?v=5',page)
+                self.assertIn('/assets/amazon-ads.js?v=6',page)
                 self.assertNotIn('amazon-book-recommendation',page)
             article=(out/'article.html').read_text()
             self.assertIn('class="portal-article"',article)

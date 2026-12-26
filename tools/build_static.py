@@ -3,6 +3,7 @@ from pathlib import Path
 import csv, html, json, re, shutil, sys, hashlib
 from image_links import strip_missing_images
 from article_discovery import discovery_record
+from article_adsense import insert_article_adsense
 
 SITE='https://memo-labo.com'; GA='G-R90T9GG6PR'
 EXCLUDE={'header.php','header2.php','footer.php','functions.php','script.php','search.php','random.php','sitemap.php','count.php','link.php'}
@@ -217,19 +218,14 @@ def render(rel,stem,b,rs,script,src,is_index=False):
     structured='' if is_404 else json_ld(canonical,index_title if is_index else title,site_title,is_index,is_root,section,description); extra_script=script if not section else ''
     adsense='' if is_404 else '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8063230043817903" crossorigin="anonymous"></script>'
     search='' if section and not is_article else f'<div class="site-search"><form action="{root}search" method="get"><input type="search" name="q" placeholder="記事を検索" aria-label="記事を検索"><button type="submit">検索</button></form></div>'
-    amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=5"></script>'
+    amazon_script='' if is_404 else '<script type="module" src="/assets/amazon-ads.js?v=6"></script>'
     ad_page='' if is_404 else ('home' if is_index else 'articles')
     portal_style=('<link rel="stylesheet" href="/assets/portal.css?v=7">' if is_root or is_article else '')+('<link rel="stylesheet" href="/assets/popular-pages.css"><link rel="stylesheet" href="/assets/article-discovery.css?v=1">' if is_root else '')
     body_class=' class="portal-home"' if is_root else (' class="portal-article"' if is_article else '')
     masthead=f'<div class="portal-masthead"><header><div class="portal-brand-name">{logo}{tagline}</div><a class="portal-brand-illustration" href="/sozai.php" aria-label="イラスト素材ページへ" title="イラスト素材を見る"><img alt="" width="88" height="72" hidden></a></header>{search}</div><nav class="portal-global-nav" aria-label="サイトナビゲーション"><a href="/">ホーム</a><a href="/#protection">保護継電器</a><a href="/#switchgear">高圧受電設備</a><a href="/#test">試験・測定</a><a href="/#popular-heading">人気記事</a><a href="/#tools">便利ツール</a></nav>' if is_root or is_article else f'<header>{logo}{tagline}</header>{search}'
-    # Use the AdSense loader already emitted in the head; keep the ad out of the editable source.
-    article_adsense = ''
-    if is_article and not re.search(r"""\bdata-ad-slot\s*=\s*["']?5232546618\b""", b, re.I):
-        article_adsense = ('<!-- 1 --><ins class="adsbygoogle" style="display:block" '
-                           'data-ad-client="ca-pub-8063230043817903" data-ad-slot="5232546618" '
-                           'data-ad-format="auto" data-full-width-responsive="true"></ins>'
-                           '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>')
-    content=f'<main data-amazon-ad-page="{ad_page}">{h1}{b}{article_adsense}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
+    # The loader in the head is shared; ad placement is separate from editable source.
+    article_body = insert_article_adsense(b) if is_article else b
+    content=f'<main data-amazon-ad-page="{ad_page}">{h1}{article_body}{"" if is_index or is_404 else related(rs,cat,"",stem)}</main>'
     if is_article:
         navigation='<nav class="article-portal-nav" aria-label="記事カテゴリ"><h2>カテゴリー</h2><a href="/">トップ</a><a href="/#protection">保護継電器・保護協調</a><a href="/#switchgear">高圧受電・遮断器</a><a href="/#transformer">変圧器・高圧機器</a><a href="/#cable-ground">ケーブル・接地・絶縁</a><a href="/#test">試験・測定・点検</a><a href="/#power">非常電源・発電設備</a><a href="/#control">制御・シーケンス</a><a href="/#rules-trouble">法規・理論・事故</a><a href="/#maintenance">設備管理・環境</a><a href="/#tools">便利ツール・その他</a><a href="/#site-operation">サイト運営・AI化</a><a href="/#electrical-work">電気工事士・施工管理</a><a href="/#building-maintenance">ビルメン・設備管理</a></nav>'
         sidebar='<aside class="portal-amazon portal-panel" aria-labelledby="portal-amazon-title"><h2 id="portal-amazon-title">Amazonおすすめ商品</h2><div class="portal-amazon-list" data-amazon-sidebar><p class="portal-amazon-status" role="status">商品を読み込み中...</p></div></aside>'

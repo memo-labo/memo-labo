@@ -78,7 +78,7 @@ export async function renderPublic(){
   }
   const related=body.querySelector(':scope > .related-pages,:scope > .related-links');
   const headings=Array.from(body.children).filter(e=>e.matches('h2,h3')&&(!related||e.compareDocumentPosition(related)&Node.DOCUMENT_POSITION_FOLLOWING));
-  const textLength=Array.from(body.childNodes).filter(e=>e!==related&&!(e.nodeType===1&&e.matches('script,style,.related-pages,.related-links,.article-title,h1'))).reduce((n,e)=>n+(e.textContent||'').replace(/\s/g,'').length,0);
+  const textLength=Array.from(body.childNodes).filter(e=>e!==related&&!(e.nodeType===1&&e.matches('script,style,.related-pages,.related-links,.article-title,.article-adsense,h1'))).reduce((n,e)=>n+(e.textContent||'').replace(/\s/g,'').length,0);
   const weight=textLength+Array.from(body.children).filter(e=>e.matches('img,figure,table,iframe')).length*350;
   const limit=Math.min(weight<800?1:weight<2200?2:weight<4500?3:4,Math.max(1,headings.length+1));
   // Choose once for the whole page, then split between article and sidebar without duplicates.
