@@ -12,3 +12,5 @@
 .image-size-tools button{font-size:13px;padding:5px 9px}
 .image-presets{display:flex;gap:5px;flex-wrap:wrap}
 .image-size-tools .muted{margin-left:4px}
+
+.link-dialog{width:min(480px,calc(100% - 28px));padding:22px 24px;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #15293933;color:var(--ink);background:#fff}.link-dialog::backdrop{background:#172c3d66}.link-dialog h2{margin:0 0 8px}.link-dialog #link-target{overflow-wrap:anywhere}.link-dialog #link-error:empty{display:none}.link-dialog .link-actions{margin-top:16px;flex-wrap:wrap}

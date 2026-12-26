@@ -80,6 +80,53 @@ with sync_playwright() as p:
  page.locator('[data-image-width="75%"]').click()
  assert frame.locator('img[alt="既存画像"]').evaluate('el=>el.style.width')=='75%'
  page.locator('#image-width').fill('280');page.locator('#image-width-apply').click()
+ # Image links: add, update, remove, and re-add without replacing the image.
+ page.locator('#image-link').click()
+ expect(page.locator('#link-dialog')).to_be_visible()
+ page.locator('#link-url').fill('javascript:alert(1)')
+ page.locator('#link-apply').click()
+ expect(page.locator('#link-error')).to_contain_text('有効なURL')
+ page.locator('#link-url').fill('https://example.org/image')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="https://example.org/image"] img[alt="既存画像"]')).to_be_visible()
+ frame.locator('img[alt="既存画像"]').click()
+ page.locator('#image-link').click()
+ assert page.locator('#link-url').input_value()=='https://example.org/image'
+ page.locator('#link-url').fill('/image-details.php')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="/image-details.php"] img')).to_be_visible()
+ frame.locator('img[alt="既存画像"]').click()
+ page.locator('#image-link').click()
+ page.locator('#link-remove').click()
+ assert frame.locator('a img[alt="既存画像"]').count()==0
+ frame.locator('img[alt="既存画像"]').click()
+ page.locator('#image-link').click()
+ page.locator('#link-url').fill('/image-details.php')
+ page.locator('#link-apply').click()
+ # Select the visible text, apply a link, then change and remove it.
+ frame.locator('p').first.click()
+ def select_paragraph():
+  frame.locator('p').first.evaluate('(el)=>{const d=el.ownerDocument,r=d.createRange();r.selectNodeContents(el);const s=d.getSelection();s.removeAllRanges();s.addRange(r);d.dispatchEvent(new Event("selectionchange"));}')
+ select_paragraph()
+ page.locator('#insert-link').click()
+ page.locator('#link-url').fill('https://example.org/text')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="https://example.org/text"]')).to_have_text('テスト記事です。')
+ frame.locator('a[href="https://example.org/text"]').click()
+ page.locator('#insert-link').click()
+ assert page.locator('#link-url').input_value()=='https://example.org/text'
+ page.locator('#link-url').fill('/text-details.php')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="/text-details.php"]')).to_have_text('テスト記事です。')
+ frame.locator('a[href="/text-details.php"]').click()
+ page.locator('#insert-link').click()
+ page.locator('#link-remove').click()
+ assert frame.locator('a[href="/text-details.php"]').count()==0
+ select_paragraph()
+ page.locator('#insert-link').click()
+ page.locator('#link-url').fill('/text-details.php')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="/text-details.php"]')).to_have_text('テスト記事です。')
  page.locator('#title').fill('テストタイトル')
  page.locator('#description').fill('テストSEO説明文')
  frame.locator('body').press('End')
@@ -99,6 +146,10 @@ with sync_playwright() as p:
  expect(page.locator('#image-size-tools')).to_be_visible()
  page.locator('#image-width').fill('360');page.locator('#image-width-apply').click()
  assert abs(frame.locator('img[data-editor-asset]').evaluate('el=>el.getBoundingClientRect().width')-360)<2
+ page.locator('#image-link').click()
+ page.locator('#link-url').fill('/new-image-reference.php')
+ page.locator('#link-apply').click()
+ expect(frame.locator('a[href="/new-image-reference.php"] img[data-editor-asset]')).to_be_visible()
  page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
  assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
  valid_html=page.locator('#html').input_value()
@@ -126,6 +177,8 @@ with sync_playwright() as p:
  assert len([k for k in entries if re.fullmatch(r'source/images/editor/[0-9a-f]{64}\.webp',k)])==1
  assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'data-editor-selected' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
  assert '//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22' in entries['source/qb_clean.php']['content']
+ assert 'href="/image-details.php"' in entries['source/qb_clean.php']['content'] and 'href="/text-details.php"' in entries['source/qb_clean.php']['content']
+ assert 'href="/new-image-reference.php"' in entries['source/qb_clean.php']['content']
  assert 'width: 360px !important' in entries['source/qb_clean.php']['content'] and 'width: 280px !important' in entries['source/qb_clean.php']['content']
  blob=next(data for method,u,data in requests if u=='/git/blobs')
  binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
