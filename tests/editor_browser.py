@@ -12,7 +12,7 @@ root=Path(tmp.name)
 (root/'source'/'images').mkdir()
 Image.new('RGB',(400,240),(220,230,240)).save(root/'source'/'images'/'existing.png')
 (root/'source'/'data.csv').write_text('x,qb_clean,清掃,清掃メモ\n',encoding='utf-8')
-(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><iframe sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" src="//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22"></iframe><p>テスト記事です。</p><img src="/images/existing.png" alt="既存画像">\n<?php include("footer.php"); ?>\n',encoding='utf-8')
+(root/'source'/'qb_clean.php').write_text('<?php include("header.php"); ?>\n<h2>清掃</h2><iframe sandbox="allow-popups allow-scripts allow-modals allow-forms allow-same-origin" src="//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22"></iframe><p>テスト記事です。</p><img src="/images/existing.png" alt="既存画像"><p>追記位置</p>\n<?php include("footer.php"); ?>\n',encoding='utf-8')
 build_static.main(root/'source',root/'dist')
 CSP="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'"
 class Handler(SimpleHTTPRequestHandler):
@@ -103,6 +103,7 @@ with sync_playwright() as p:
  page.locator('#image-link').click()
  page.locator('#link-url').fill('/image-details.php')
  page.locator('#link-apply').click()
+ expect(frame.locator('a[href="/image-details.php"] img[alt="既存画像"]')).to_be_visible()
  # Select the visible text, apply a link, then change and remove it.
  frame.locator('p').first.click()
  def select_paragraph():
@@ -129,10 +130,12 @@ with sync_playwright() as p:
  expect(frame.locator('a[href="/text-details.php"]')).to_have_text('テスト記事です。')
  page.locator('#title').fill('テストタイトル')
  page.locator('#description').fill('テストSEO説明文')
- frame.locator('body').press('End')
- frame.locator('body').press('Control+End')
- frame.locator('body').press('Enter')
- frame.locator('body').type('テスト追記')
+ # Append inside an unlinked paragraph instead of editing a linked image at document end.
+ frame.locator('p').last.click()
+ frame.locator('p').last.press('End')
+ frame.locator('p').last.type('テスト追記')
+ expect(frame.locator('a[href="/image-details.php"] img[alt="既存画像"]')).to_be_visible()
+ expect(frame.locator('a[href="/text-details.php"]')).to_have_text('テスト記事です。')
  # Add a real PNG via the UI file input. Only the compressed WebP should enter the commit.
  # Place the caret at the start of a heading to verify insertion stays outside it.
  frame.locator('h2').evaluate('(el)=>{const d=el.ownerDocument,r=d.createRange();r.selectNodeContents(el);r.collapse(true);const s=d.getSelection();s.removeAllRanges();s.addRange(r);d.dispatchEvent(new Event("selectionchange"));}')
@@ -153,6 +156,8 @@ with sync_playwright() as p:
  page.locator('#html-btn').click();page.locator('#html').wait_for(state='visible')
  assert 'テスト追記' in page.locator('#html').input_value() and '/images/editor/' in page.locator('#html').input_value()
  valid_html=page.locator('#html').input_value()
+ for href in ('/image-details.php','/text-details.php','/new-image-reference.php'):
+  assert f'href="{href}"' in valid_html, (href,valid_html)
  page.locator('#html').fill(valid_html+'<iframe src="https://rcm-fe.amazon-adsystem.com.example.org/e/cm"></iframe>')
  page.locator('#visual-btn').click()
  expect(page.locator('#status')).to_contain_text('本文編集対象外')
@@ -177,8 +182,8 @@ with sync_playwright() as p:
  assert len([k for k in entries if re.fullmatch(r'source/images/editor/[0-9a-f]{64}\.webp',k)])==1
  assert 'data-editor-asset' not in entries['source/qb_clean.php']['content'] and 'data-editor-selected' not in entries['source/qb_clean.php']['content'] and 'blob:' not in entries['source/qb_clean.php']['content']
  assert '//rcm-fe.amazon-adsystem.com/e/cm?asins=4862752225&amp;t=test-22' in entries['source/qb_clean.php']['content']
- assert 'href="/image-details.php"' in entries['source/qb_clean.php']['content'] and 'href="/text-details.php"' in entries['source/qb_clean.php']['content']
- assert 'href="/new-image-reference.php"' in entries['source/qb_clean.php']['content']
+ for href in ('/image-details.php','/text-details.php','/new-image-reference.php'):
+  assert f'href="{href}"' in entries['source/qb_clean.php']['content'], (href,entries['source/qb_clean.php']['content'])
  assert 'width: 360px !important' in entries['source/qb_clean.php']['content'] and 'width: 280px !important' in entries['source/qb_clean.php']['content']
  blob=next(data for method,u,data in requests if u=='/git/blobs')
  binary=base64.b64decode(blob['content']);assert binary[0:4]==b'RIFF' and binary[8:12]==b'WEBP'
