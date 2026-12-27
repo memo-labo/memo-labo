@@ -188,6 +188,9 @@ eof;
 <h2 id="tools">便利ツール・その他</h2>
 <h3>便利プログラム・便利ツール</h3>
 <?php cat_prev("15");?>
+<ul class="top-links">
+<li><a href="ocr_p.php">OCR 動作特性値 許容値計算プログラム</a></li>
+</ul>
 <h3>フリーソフト紹介</h3>
 <?php cat_prev("16");?>
 <h3>その他</h3>
