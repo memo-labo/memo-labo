@@ -179,59 +179,78 @@
   </figure>
 </div>
 </section>
-<section class="sozai-section">
-<h2>電気設備・測定器イラスト</h2>
+<div class="sozai-equipment-grid">
+<section class="sozai-section sozai-device">
+<h2>PAS イラスト</h2>
 <div class="sozai-grid">
-  <figure class="sozai-card">
+<figure class="sozai-card">
     <a class="sozai-image" href="material/pas.png" target="_blank" rel="noopener" aria-label="PAS イラストの元画像を開く">
       <img src="material/pas.png" alt="PAS イラスト" style="--sozai-image-width:500px;" loading="lazy" decoding="async">
     </a>
-    <figcaption>PAS イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="material/ugs1.png" target="_blank" rel="noopener" aria-label="UGS イラストの元画像を開く">
-      <img src="material/ugs1.png" alt="UGS イラスト" style="--sozai-image-width:400px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>UGS イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="material/ugs2.png" target="_blank" rel="noopener" aria-label="UGS イラストの元画像を開く">
-      <img src="material/ugs2.png" alt="UGS イラスト" style="--sozai-image-width:500px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>UGS イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="material/mds2.png" target="_blank" rel="noopener" aria-label="MDS モールドジスコン イラストの元画像を開く">
-      <img src="material/mds2.png" alt="MDS モールドジスコン イラスト" style="--sozai-image-width:600px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>MDS モールドジスコン イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="material/mds1.png" target="_blank" rel="noopener" aria-label="MDS モールドジスコン イラストの元画像を開く">
-      <img src="material/mds1.png" alt="MDS モールドジスコン イラスト" style="--sozai-image-width:400px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>MDS モールドジスコン イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="material/clamp.png" target="_blank" rel="noopener" aria-label="クランプメーター イラストの元画像を開く">
-      <img src="material/clamp.png" alt="クランプメーター イラスト" style="--sozai-image-width:200px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>クランプメーター イラスト</figcaption>
-  </figure>
-  <figure class="sozai-card sozai-card--wide">
-    <a class="sozai-image" href="svg/clip1.svg" target="_blank" rel="noopener" aria-label="みのむしクリップの元画像を開く">
-      <img src="svg/clip1.svg" alt="みのむしクリップ" style="--sozai-image-width:700px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>みのむしクリップ</figcaption>
-  </figure>
-  <figure class="sozai-card">
-    <a class="sozai-image" href="images/ocr1.png" target="_blank" rel="noopener" aria-label="OCR試験機 イラストの元画像を開く">
-      <img src="images/ocr1.png" alt="OCR試験機 イラスト" style="--sozai-image-width:600px;" loading="lazy" decoding="async">
-    </a>
-    <figcaption>OCR試験機 イラスト</figcaption>
   </figure>
 </div>
 </section>
+<section class="sozai-section sozai-device">
+<h2>UGS イラスト</h2>
+<div class="sozai-grid">
+<figure class="sozai-card">
+    <a class="sozai-image" href="material/ugs1.png" target="_blank" rel="noopener" aria-label="UGS イラストの元画像を開く">
+      <img src="material/ugs1.png" alt="UGS イラスト" style="--sozai-image-width:400px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+<figure class="sozai-card">
+    <a class="sozai-image" href="material/ugs2.png" target="_blank" rel="noopener" aria-label="UGS イラストの元画像を開く">
+      <img src="material/ugs2.png" alt="UGS イラスト" style="--sozai-image-width:500px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+</section>
+<section class="sozai-section sozai-device">
+<h2>MDS モールドジスコン イラスト</h2>
+<div class="sozai-grid">
+<figure class="sozai-card">
+    <a class="sozai-image" href="material/mds2.png" target="_blank" rel="noopener" aria-label="MDS モールドジスコン イラストの元画像を開く">
+      <img src="material/mds2.png" alt="MDS モールドジスコン イラスト" style="--sozai-image-width:600px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+<figure class="sozai-card">
+    <a class="sozai-image" href="material/mds1.png" target="_blank" rel="noopener" aria-label="MDS モールドジスコン イラストの元画像を開く">
+      <img src="material/mds1.png" alt="MDS モールドジスコン イラスト" style="--sozai-image-width:400px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+</section>
+<section class="sozai-section sozai-device">
+<h2>クランプメーター イラスト</h2>
+<div class="sozai-grid">
+<figure class="sozai-card">
+    <a class="sozai-image" href="material/clamp.png" target="_blank" rel="noopener" aria-label="クランプメーター イラストの元画像を開く">
+      <img src="material/clamp.png" alt="クランプメーター イラスト" style="--sozai-image-width:200px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+</section>
+<section class="sozai-section sozai-device">
+<h2>みのむしクリップ</h2>
+<div class="sozai-grid">
+<figure class="sozai-card ">
+    <a class="sozai-image" href="svg/clip1.svg" target="_blank" rel="noopener" aria-label="みのむしクリップの元画像を開く">
+      <img src="svg/clip1.svg" alt="みのむしクリップ" style="--sozai-image-width:700px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+</section>
+<section class="sozai-section sozai-device">
+<h2>OCR試験機</h2>
+<div class="sozai-grid">
+<figure class="sozai-card">
+    <a class="sozai-image" href="images/ocr1.png" target="_blank" rel="noopener" aria-label="OCR試験機 イラストの元画像を開く">
+      <img src="images/ocr1.png" alt="OCR試験機 イラスト" style="--sozai-image-width:600px;" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+</section>
+</div>
 <section class="sozai-section">
 <h2>現場猫コラ</h2>
 <div class="sozai-grid">

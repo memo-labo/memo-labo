@@ -331,3 +331,27 @@ form span { color:#607d8b; font-size:14px; }
     font-size: 17px;
     margin: 20px 0 10px;
 }
+
+/* 機器ごとの元の見出し・目次を保ったまま、機器グループも横並びにする。 */
+.sozai-equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc((100% - 12px) / 2))), 1fr));
+    gap: 12px;
+    align-items: start;
+    margin: 24px 0;
+}
+.sozai-equipment-grid > .sozai-device {
+    margin: 0;
+}
+.sozai-device > h2 {
+    margin: 0 0 10px;
+    padding: 10px 12px 10px 17px;
+    font-size: 17px;
+}
+.sozai-device .sozai-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(125px, calc((100% - 12px) / 2))), 1fr));
+    margin: 0;
+}
+.sozai-device .sozai-image {
+    min-height: 150px;
+}
